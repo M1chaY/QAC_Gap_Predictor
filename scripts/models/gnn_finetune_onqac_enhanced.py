@@ -441,7 +441,8 @@ def finetune_on_qac(
     legacy_split: bool = True,
     coord_noise_std: float = 0.01,
     node_mask_ratio: float = 0.1,
-    seed: int = 42
+    seed: int = 42,
+    output_suffix: str | None = None,
 ) -> bool:
     """
     使用QAC数据集进行严格五折交叉验证微调。
@@ -461,6 +462,7 @@ def finetune_on_qac(
         coord_noise_std: 坐标高斯噪声标准差
         node_mask_ratio: 节点特征随机mask比例
         seed: 随机种子
+        output_suffix: 输出文件名后缀；为空时保持原有文件名
         
     Returns:
         bool: 是否成功
@@ -651,8 +653,9 @@ def finetune_on_qac(
             device=device,
         )
 
-        finetuned_path = MODEL_DIR / "qac_finetuned_enhanced.pt"
-        history_path = PARAMS_DIR / "qac_finetune_history_enhanced.npz"
+        suffix = f"_{output_suffix}" if output_suffix else ""
+        finetuned_path = MODEL_DIR / f"qac_finetuned_enhanced{suffix}.pt"
+        history_path = PARAMS_DIR / f"qac_finetune_history_enhanced{suffix}.npz"
         finetune_info = build_finetune_info(
             num_samples=num_samples,
             n_folds=n_folds,
@@ -667,6 +670,7 @@ def finetune_on_qac(
             pretrained_path=pretrained_path,
         )
         finetune_info["legacy_split"] = legacy_split
+        finetune_info["seed"] = seed
         finetune_info["final_retrain_epochs"] = 0
         finetune_info["final_model_source"] = "sequential_cv_best_epoch"
         finetune_info["cv_selected_best_fold"] = best_fold_idx + 1
