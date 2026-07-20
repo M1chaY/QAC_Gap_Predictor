@@ -1,0 +1,2177 @@
+{
+  "file_name": "qm9_prepared.joblib",
+  "md5": "f2cffc253dad17c15d1ba54365dafc6d",
+  "size_bytes": 11521722,
+  "created_at": "2026-07-17T17:51:46.739271",
+  "metadata": {
+    "type": "qm9_prepared_graphs",
+    "policy": {
+      "allowed_atomic_numbers": [
+        1,
+        6,
+        7,
+        8
+      ],
+      "smiles_identity_policy": "rdkit_canonical_isomeric_smiles;allowed_elements=H,C,N,O;retain_EZ_double_bond_stereo;reject_atom_axial_chirality",
+      "reject_atom_and_axial_chirality": true,
+      "retain_EZ_double_bond_stereochemistry": true,
+      "require_formula_preservation": true,
+      "require_neutral_canonical_structure": true,
+      "exclude_complete_duplicate_groups": true
+    },
+    "stage_counts": {
+      "source_samples": 130831,
+      "after_element_filter": 128908,
+      "after_smiles_parse": 127140,
+      "after_chirality_filter": 31101,
+      "after_formula_check": 29360,
+      "after_charge_check": 29144
+    },
+    "duplicate_canonical_smiles_groups": 100,
+    "duplicate_canonical_smiles_rows": 205,
+    "final_curated_samples": 28939,
+    "rejected_samples": 101892,
+    "rejection_counts": {
+      "chiral_stereochemistry": 96039,
+      "contains_disallowed_elements": 1923,
+      "invalid_smiles": 1768,
+      "formula_changed": 1741,
+      "charge_changed": 216,
+      "duplicate_canonical_smiles_group": 205
+    },
+    "software_versions": {
+      "chemistry_backend": "RDKit",
+      "rdkit_version": "2026.03.4",
+      "required_rdkit_version": "2026.3.4",
+      "descriptor_schema_version": "rdkit_global_descriptors_v2",
+      "mol_weight_definition": "RDKit Descriptors.MolWt on hydrogen-suppressed molecule",
+      "rotatable_bonds_definition": "RDKit CalcNumRotatableBonds Strict on hydrogen-suppressed molecule",
+      "bertz_ct_definition": "RDKit GraphDescriptors.BertzCT on hydrogen-suppressed molecule",
+      "conformer_schema_version": "etkdgv3_mmff94_uff_uncentered_v2",
+      "hydrogen_policy": "explicit_hydrogens_before_embedding",
+      "embedding_method": "RDKit ETKDGv3 with fixed deterministic seeds",
+      "embedding_seeds": "61453,1,4,6,8;random_coords=1",
+      "optimization_policy": "MMFF94 then UFF fallback; convergence required",
+      "optimization_max_iterations": 200,
+      "coordinate_centering": "none_legacy_absolute_xyz",
+      "graph_schema_version": "legacy_xyz_bond_order_v1",
+      "node_feature_schema": "atom_C,atom_H,atom_O,atom_N,coordinate_x,coordinate_y,coordinate_z,formal_charge,hybridization_rdkit_code",
+      "edge_feature_schema": "bond_order",
+      "coordinate_storage": "absolute_xyz_in_node_features",
+      "geometric_invariance": "legacy_non_invariant_xyz_representation"
+    },
+    "graph_generation": {
+      "requested_samples": 28939,
+      "generated_graphs": 28790,
+      "failed_graphs": 149,
+      "status_counts": {
+        "ETKDG_PRIMARY|MMFF94_CONVERGED": 28310,
+        "ETKDG_PRIMARY|MMFF94_NOT_CONVERGED|UFF_CONVERGED": 379,
+        "ETKDG_RANDOM_COORDS|EMBED_FAILED": 149,
+        "ETKDG_RANDOM_COORDS|MMFF94_CONVERGED": 5,
+        "ETKDG_RANDOM_COORDS|MMFF94_NOT_CONVERGED|UFF_CONVERGED": 3,
+        "ETKDG_SEED_1|MMFF94_CONVERGED": 48,
+        "ETKDG_SEED_1|MMFF94_NOT_CONVERGED|UFF_CONVERGED": 23,
+        "ETKDG_SEED_4|MMFF94_CONVERGED": 10,
+        "ETKDG_SEED_4|MMFF94_NOT_CONVERGED|UFF_CONVERGED": 5,
+        "ETKDG_SEED_6|MMFF94_CONVERGED": 1,
+        "ETKDG_SEED_8|MMFF94_CONVERGED": 4,
+        "ETKDG_SEED_8|MMFF94_NOT_CONVERGED|UFF_CONVERGED": 2
+      },
+      "failures": [
+        {
+          "index": 5675,
+          "SMILES": "C1=C\\CCC/C=C/C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5676,
+          "SMILES": "C1=C\\C/N=C/OCC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5677,
+          "SMILES": "C1=C\\COC/C=C/C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5678,
+          "SMILES": "C1=C\\CC/C=C/CC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5679,
+          "SMILES": "C1=C\\CO/C=N/CC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5682,
+          "SMILES": "C1=C/COCOCC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5683,
+          "SMILES": "C1=C/COCCCC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5684,
+          "SMILES": "C1=C/CCCCCC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5686,
+          "SMILES": "C1=N/CCOCCO/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5687,
+          "SMILES": "C1=C/COCCOC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 5688,
+          "SMILES": "C1=C/CCOCCC/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7499,
+          "SMILES": "c1cc2c([nH]1)N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7500,
+          "SMILES": "c1cc2c(o1)N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7501,
+          "SMILES": "c1nc2c(o1)N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7502,
+          "SMILES": "c1cc2c([nH]1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7503,
+          "SMILES": "c1nc2c([nH]1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7504,
+          "SMILES": "c1cc2c(o1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7505,
+          "SMILES": "c1nc2c(o1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7506,
+          "SMILES": "c1cc2n(c1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7507,
+          "SMILES": "c1cn2c(n1)N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7508,
+          "SMILES": "c1[nH]cc2c1C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 7509,
+          "SMILES": "c1occ2c1C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14701,
+          "SMILES": "C1#C/C=C/C=C\\C/C=C\\1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14702,
+          "SMILES": "C1#CC\\C=C/C=C\\C=C\\1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14707,
+          "SMILES": "C1#CCC/C=C\\C/C=C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14841,
+          "SMILES": "C1#C/C=C/CCC/C=C\\1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14842,
+          "SMILES": "C1#C/C=C/COC/C=C\\1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14843,
+          "SMILES": "C1#CC/C=C\\CC/C=C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14855,
+          "SMILES": "C1#CCCOC/C=C/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14856,
+          "SMILES": "C1#CCOCC/C=C/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14858,
+          "SMILES": "C1#CC/N=C/OCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14875,
+          "SMILES": "C1#CCCCCC/C=C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14876,
+          "SMILES": "C1#CCCCOC/C=C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14885,
+          "SMILES": "C1#CCCOCOCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14886,
+          "SMILES": "C1#CCCOCCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14887,
+          "SMILES": "C1#CCCCCCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14889,
+          "SMILES": "C1#CCOCCOCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14890,
+          "SMILES": "C1#CCOCCCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14891,
+          "SMILES": "C1#CCCCOCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 14892,
+          "SMILES": "C1#CCOCOCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15090,
+          "SMILES": "O=C1/C=C\\C/C=C\\C=C\\1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15095,
+          "SMILES": "O=C1/C=C\\CCC/C=C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15096,
+          "SMILES": "O=C1/C=C\\COC/C=C/1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15208,
+          "SMILES": "O=C1/C=C/C=C\\C=C/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15209,
+          "SMILES": "O=C1/C=C/C=C\\C=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15223,
+          "SMILES": "O=C1C/C=C\\C/C=C/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15224,
+          "SMILES": "O=C1C/C=C\\C/C=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15225,
+          "SMILES": "O=C1C/C=C\\C/N=C/O1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15226,
+          "SMILES": "O=C1C/N=C\\N/C=N/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15227,
+          "SMILES": "O=C1N/C=C\\C/C=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15228,
+          "SMILES": "O=C1N/C=C\\C/N=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15230,
+          "SMILES": "O=C1/C=C/CC/C=C\\C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15231,
+          "SMILES": "O=C1/C=C/NC/C=C\\C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15232,
+          "SMILES": "O=C1/C=C\\CO/C=N/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15233,
+          "SMILES": "O=C1/C=C/CC/C=C\\N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15234,
+          "SMILES": "O=C1/C=C/NC/C=C\\N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15235,
+          "SMILES": "O=C1/C=C\\CC/N=C/O1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15435,
+          "SMILES": "O=C1/C=C/C/C=C\\CC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15436,
+          "SMILES": "O=C1/C=C\\C/N=C/OC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15437,
+          "SMILES": "O=C1/C=C/C/C=C\\CN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15438,
+          "SMILES": "O=C1/C=C/C/C=C\\CO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15543,
+          "SMILES": "O=C1/C=C/C=C\\CCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15544,
+          "SMILES": "O=C1/C=C/C=C\\CNC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15545,
+          "SMILES": "O=C1/C=C/C=C\\COC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15546,
+          "SMILES": "O=C1/C=C/C=C\\CCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15547,
+          "SMILES": "O=C1/C=C/C=C\\CCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15548,
+          "SMILES": "O=C1CC/C=C/CCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15549,
+          "SMILES": "O=C1CC/C=C/CCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15550,
+          "SMILES": "O=C1CC/C=C/CNC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15551,
+          "SMILES": "O=C1CC/C=C/COC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15553,
+          "SMILES": "O=C1CCC/C=C/CN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15555,
+          "SMILES": "O=C1CCC/N=C/OC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15557,
+          "SMILES": "O=C1CC/N=C/OCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15560,
+          "SMILES": "O=C1CO/C=N/CCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15561,
+          "SMILES": "O=C1COC/C=C/CN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15562,
+          "SMILES": "O=C1COC/C=C/CO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15563,
+          "SMILES": "O=C1NC/C=C/CCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15564,
+          "SMILES": "O=C1NC/C=C/CCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15565,
+          "SMILES": "O=C1NCC/C=C/CO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15566,
+          "SMILES": "O=C1OC/C=C/CCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15595,
+          "SMILES": "O=C1C/C=C/CCCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15596,
+          "SMILES": "O=C1C/C=C/CCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15597,
+          "SMILES": "O=C1C/C=C/COCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15598,
+          "SMILES": "O=C1C/C=C/CCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15599,
+          "SMILES": "O=C1CCCC/C=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15600,
+          "SMILES": "O=C1CCCC/N=C/O1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15601,
+          "SMILES": "O=C1CCCO/C=N/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15602,
+          "SMILES": "O=C1C/C=C/COCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15603,
+          "SMILES": "O=C1CCOC/C=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15604,
+          "SMILES": "O=C1C/N=C/OCCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15605,
+          "SMILES": "O=C1C/N=C/OCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15606,
+          "SMILES": "O=C1CNCC/N=C/O1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15607,
+          "SMILES": "O=C1C/C=C/CCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15608,
+          "SMILES": "O=C1COCC/C=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15609,
+          "SMILES": "O=C1COCC/N=C/N1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15610,
+          "SMILES": "O=C1COCC/N=C/O1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15611,
+          "SMILES": "O=C1C/N=C/OCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15612,
+          "SMILES": "O=C1N/C=C/CCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15613,
+          "SMILES": "O=C1N/C=C/COCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15615,
+          "SMILES": "O=C1N/C=C/CCCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15617,
+          "SMILES": "O=C1O/C=N/CCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15634,
+          "SMILES": "O=C1/C=C/CCCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15635,
+          "SMILES": "O=C1/C=C/NCCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15636,
+          "SMILES": "O=C1/C=C/COCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15637,
+          "SMILES": "O=C1/C=C/CCOCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15638,
+          "SMILES": "O=C1/C=C/NCCNC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15639,
+          "SMILES": "O=C1/C=C/CCCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15640,
+          "SMILES": "O=C1/C=C/NCCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15641,
+          "SMILES": "O=C1/C=C/COCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15642,
+          "SMILES": "O=C1/C=C/CCCCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15643,
+          "SMILES": "O=C1/C=C/NCCCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15644,
+          "SMILES": "O=C1/C=C/COCCN1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15645,
+          "SMILES": "O=C1/C=C/CCCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15646,
+          "SMILES": "O=C1/C=C/NCCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15647,
+          "SMILES": "O=C1/C=C/COCCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 15648,
+          "SMILES": "O=C1/C=C/CCOCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19101,
+          "SMILES": "C/C1=C/C/C=C/CCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19102,
+          "SMILES": "C/C1=C/C/C=C/COC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19103,
+          "SMILES": "C/C1=C/C/N=C/OCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19104,
+          "SMILES": "C/C1=N/C/C=C/CCO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19139,
+          "SMILES": "C/C1=C/CC/C=C/CC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19140,
+          "SMILES": "C/C1=C/CC/N=C/OC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19141,
+          "SMILES": "C/C1=C/CO/C=N/CC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19142,
+          "SMILES": "C/C1=N/CC/C=C/CO1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19168,
+          "SMILES": "C/C1=C/CCC/C=C/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19169,
+          "SMILES": "C/C1=C/CCO/C=N/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19170,
+          "SMILES": "C/C1=C/COC/C=C/C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19189,
+          "SMILES": "C/C1=C\\CCCCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19190,
+          "SMILES": "C/C1=C\\CCCCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19191,
+          "SMILES": "C/C1=C\\CCCOCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19192,
+          "SMILES": "C/C1=C\\CCOCCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19193,
+          "SMILES": "C/C1=C\\CCOCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19195,
+          "SMILES": "C/C1=C\\COCCOC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 19196,
+          "SMILES": "C/C1=C\\COCOCC1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23097,
+          "SMILES": "c1n[nH]c2c1C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23098,
+          "SMILES": "c1noc2c1C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23099,
+          "SMILES": "C1C2CN1c1[nH]nnc12",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23100,
+          "SMILES": "c1n[nH]c2c1N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23101,
+          "SMILES": "C1C2CN1c1nn[nH]c12",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23102,
+          "SMILES": "c1noc2c1N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23103,
+          "SMILES": "c1cc2n(n1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23104,
+          "SMILES": "c1nnn2c1N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23105,
+          "SMILES": "c1[nH]nc2c1N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23106,
+          "SMILES": "c1onc2c1N1CC2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23107,
+          "SMILES": "c1nc2n(n1)C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23108,
+          "SMILES": "c1[nH]nc2c1C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23109,
+          "SMILES": "C1C2CN1c1n[nH]nc12",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23110,
+          "SMILES": "c1onc2c1C1CN2C1",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        },
+        {
+          "index": 23111,
+          "SMILES": "C1C2CN1c1nonc12",
+          "status": "ETKDG_RANDOM_COORDS|EMBED_FAILED",
+          "attempts": 6,
+          "attempt_statuses": [
+            "ETKDG_PRIMARY|EMBED_FAILED",
+            "ETKDG_SEED_1|EMBED_FAILED",
+            "ETKDG_SEED_4|EMBED_FAILED",
+            "ETKDG_SEED_6|EMBED_FAILED",
+            "ETKDG_SEED_8|EMBED_FAILED",
+            "ETKDG_RANDOM_COORDS|EMBED_FAILED"
+          ]
+        }
+      ]
+    },
+    "final_training_samples": 28790,
+    "outputs": {
+      "curated_csv": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9.csv",
+      "rejected_csv": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9_rejected.csv",
+      "prepared_joblib": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9_prepared.joblib"
+    }
+  }
+}

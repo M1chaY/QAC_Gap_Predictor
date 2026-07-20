@@ -7,6 +7,12 @@
 from rdkit import Chem
 from rdkit.Chem import rdmolops
 
+from src.molecule.identity import (
+    SmilesIdentityError,
+    normalize_molecule_identity,
+    normalize_smiles_identity,
+)
+
 
 def validate_qac_molecule(smiles: str) -> tuple:
     """
@@ -24,7 +30,8 @@ def validate_qac_molecule(smiles: str) -> tuple:
         tuple: (is_valid, mol) - 有效性标志和RDKit分子对象
     """
     try:
-        mol = Chem.MolFromSmiles(smiles)
+        identity = normalize_smiles_identity(smiles, reject_chirality=False)
+        mol = identity.molecule
         if not mol:
             return False, None
 
@@ -39,7 +46,7 @@ def validate_qac_molecule(smiles: str) -> tuple:
 
         return False, None
 
-    except Exception:
+    except (SmilesIdentityError, ValueError, RuntimeError):
         return False, None
 
 
@@ -53,6 +60,8 @@ def get_canonical_smiles(mol: Chem.Mol) -> tuple:
     Returns:
         tuple: (canonical_smiles, carbon_count)
     """
-    canonical_smiles = Chem.MolToSmiles(mol)
-    carbon_count = sum(1 for atom in mol.GetAtoms() if atom.GetSymbol() == 'C')
-    return canonical_smiles, carbon_count
+    identity = normalize_molecule_identity(mol, reject_chirality=False)
+    carbon_count = sum(
+        1 for atom in identity.molecule.GetAtoms() if atom.GetSymbol() == "C"
+    )
+    return identity.canonical_smiles, carbon_count

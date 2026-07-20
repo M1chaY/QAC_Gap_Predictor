@@ -1,59 +1,155 @@
-"""
-QM9 GNN预训练脚本
+"""使用 Optuna 最终配置在 QM9 数据集上训练预训练模型。
 
-读取Optuna搜索得到的最佳网络配置进行最终训练。
-
-策略：
-1. 从JSON文件读取最佳网络结构和超参数
-2. 数据集按70:15:15划分（与搜索阶段一致）
-3. 最大迭代1000次，可变学习率
-4. 100次耐心值早停机制
-5. 保存最佳模型和训练曲线
+该入口只接受已经完成搜索和最终评估的配置。训练、验证和测试划分与
+Optuna 搜索保持一致，并把数据哈希、实际划分索引和运行环境写入检查点，
+便于返修阶段复核结果来源。
 """
 
-import sys
+import copy
+import hashlib
 import json
+import sys
 import warnings
 from pathlib import Path
 
-import numpy as np
-import torch
-from torch_geometric.loader import DataLoader
-
-from src import (
-    PreparedGraphDataset, 
-    GapPredictionGNN, 
-    train_epoch, 
-    evaluate, 
-    set_seed,
-    split_dataset
-)
-
-# 忽略torch-scatter警告
-warnings.filterwarnings("ignore", message=".*torch-scatter.*")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+import numpy as np
+import torch
+import torch_geometric
+from torch_geometric.loader import DataLoader
+
+from src import PreparedGraphDataset, GapPredictionGNN, evaluate, set_seed, train_epoch
+
+
+warnings.filterwarnings("ignore", message=".*torch-scatter.*")
+
 DATA_DIR = PROJECT_ROOT / "data"
 MODEL_DIR = PROJECT_ROOT / "models"
 PARAMS_DIR = MODEL_DIR / "params"
-
-# 固定随机种子（与搜索阶段一致）
 RANDOM_SEED = 42
 
 
 def load_config(config_path: Path) -> dict:
-    """
-    加载Optuna搜索结果配置。
-    
-    Args:
-        config_path: JSON配置文件路径
-        
+    """读取 Optuna 最佳配置。"""
+    with config_path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def compute_sha256(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    """流式计算文件 SHA-256，避免把大型 joblib 一次读入内存。"""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as file:
+        for chunk in iter(lambda: file.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_pretrain_config(config: dict, dataset_path: Path, dataset) -> str:
+    """验证配置确为最终结果，且与即将训练的数据集完全一致。
+
     Returns:
-        dict: 配置字典
+        当前数据集文件的 SHA-256。
     """
-    with open(config_path, 'r', encoding='utf-8') as f:
-        config = json.load(f)
-    return config
+    search_info = config.get("search_info", {})
+    performance = config.get("best_performance", {})
+    dataset_info = config.get("dataset_info", {})
+
+    if not search_info.get("completed_at"):
+        raise ValueError(
+            "Optuna config is an intermediate snapshot: search_info.completed_at "
+            "is missing. Wait for the search to finish before pretraining."
+        )
+
+    missing_metrics = [
+        name
+        for name in ("val_mae", "test_r2", "test_mae", "test_rmse")
+        if performance.get(name) is None
+    ]
+    if missing_metrics:
+        raise ValueError(
+            "Optuna config has no final evaluation for: " + ", ".join(missing_metrics)
+        )
+    if not config.get("best_params"):
+        raise ValueError("Optuna config does not contain best_params.")
+
+    recorded_hashes = {
+        value
+        for value in (
+            search_info.get("dataset_sha256"),
+            dataset_info.get("dataset_sha256"),
+        )
+        if value
+    }
+    if not recorded_hashes:
+        raise ValueError("Optuna config does not record dataset_sha256.")
+    if len(recorded_hashes) != 1:
+        raise ValueError("Optuna config contains inconsistent dataset hashes.")
+
+    actual_hash = compute_sha256(dataset_path)
+    expected_hash = next(iter(recorded_hashes))
+    if actual_hash != expected_hash:
+        raise ValueError(
+            "Dataset hash mismatch: Optuna searched a different joblib file "
+            f"(expected {expected_hash}, got {actual_hash})."
+        )
+
+    actual_info = {
+        "total_samples": len(dataset),
+        "num_node_features": dataset.num_node_features,
+        "num_edge_features": dataset.num_edge_features,
+        "num_global_features": dataset.num_global_features,
+    }
+    mismatches = []
+    for key, actual_value in actual_info.items():
+        expected_value = dataset_info.get(key)
+        if expected_value is None:
+            mismatches.append(f"{key}=missing (actual {actual_value})")
+        elif int(expected_value) != int(actual_value):
+            mismatches.append(f"{key}={expected_value} (actual {actual_value})")
+    if mismatches:
+        raise ValueError("Dataset metadata mismatch: " + "; ".join(mismatches))
+
+    return actual_hash
+
+
+def build_split_indices(
+    total_size: int,
+    train_ratio: float = 0.7,
+    val_ratio: float = 0.15,
+    seed: int = RANDOM_SEED,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """复现搜索脚本的 ``RandomState(seed).permutation`` 划分。"""
+    indices = np.random.RandomState(seed).permutation(total_size)
+    train_size = int(total_size * train_ratio)
+    val_size = int(total_size * val_ratio)
+    return (
+        indices[:train_size],
+        indices[train_size : train_size + val_size],
+        indices[train_size + val_size :],
+    )
+
+
+def make_train_loader(data: list, batch_size: int, seed: int) -> DataLoader:
+    """为训练 DataLoader 使用独立生成器，避免顺序受其他随机操作影响。"""
+    generator = torch.Generator()
+    generator.manual_seed(seed)
+    return DataLoader(data, batch_size=batch_size, shuffle=True, generator=generator)
+
+
+def _state_to_cpu(value):
+    """递归复制状态字典并把张量移到 CPU。"""
+    if torch.is_tensor(value):
+        return value.detach().cpu().clone()
+    if isinstance(value, dict):
+        return {key: _state_to_cpu(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_state_to_cpu(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_state_to_cpu(item) for item in value)
+    return copy.deepcopy(value)
 
 
 def pretrain_on_qm9(
@@ -61,271 +157,203 @@ def pretrain_on_qm9(
     config: dict,
     num_epochs: int = 1000,
     patience: int = 50,
-    batch_size: int = 64
+    batch_size: int = 64,
 ) -> bool:
-    """
-    使用最佳配置在QM9数据集上预训练。
-    
-    Args:
-        dataset_path: 数据集路径
-        config: 最佳超参数配置
-        num_epochs: 最大训练轮数
-        patience: 早停耐心值
-        batch_size: 批次大小
-        
-    Returns:
-        bool: 是否成功
-    """
+    """训练并保存 QM9 预训练模型。"""
     try:
-        # 设置随机种子确保可重复性
         set_seed(RANDOM_SEED)
-        
-        # 加载数据集
+
         print("\n" + "=" * 60)
-        print("Loading dataset")
+        print("Loading and validating dataset/config")
         print("=" * 60)
-        
         dataset = PreparedGraphDataset(dataset_path)
-        
-        print(f"\nDataset info:")
+        dataset_hash = validate_pretrain_config(config, dataset_path, dataset)
+
+        train_indices, val_indices, test_indices = build_split_indices(len(dataset))
+        train_data = [dataset[int(index)] for index in train_indices]
+        val_data = [dataset[int(index)] for index in val_indices]
+        test_data = [dataset[int(index)] for index in test_indices]
+
         print(f"  Samples: {len(dataset)}")
-        print(f"  Node features: {dataset.num_node_features}")
-        print(f"  Edge features: {dataset.num_edge_features}")
-        print(f"  Global features: {dataset.num_global_features}")
-        
-        # 划分数据集（与搜索阶段一致）
-        train_data, val_data, test_data = split_dataset(
-            dataset, train_ratio=0.7, val_ratio=0.15, seed=RANDOM_SEED
-        )
-        
-        print(f"\nDataset split:")
-        print(f"  Train: {len(train_data)} samples (70%)")
-        print(f"  Val:   {len(val_data)} samples (15%)")
-        print(f"  Test:  {len(test_data)} samples (15%)")
-        
-        # 创建DataLoader
-        train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True)
+        print(f"  Features: node={dataset.num_node_features}, "
+              f"edge={dataset.num_edge_features}, global={dataset.num_global_features}")
+        print(f"  SHA-256: {dataset_hash}")
+        print(f"  Split: train={len(train_data)}, val={len(val_data)}, test={len(test_data)}")
+
+        train_loader = make_train_loader(train_data, batch_size, RANDOM_SEED)
         val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False)
         test_loader = DataLoader(test_data, batch_size=batch_size, shuffle=False)
-        
-        # 设备配置
+
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        print(f"\nDevice: {device}")
-        
-        # 从配置构建模型
-        best_params = config['best_params']
-        
-        print("\n" + "=" * 60)
-        print("Model configuration (from Optuna)")
-        print("=" * 60)
-        print(f"  GAT dims: {best_params['gat_dims']}")
-        print(f"  MLP dims: {best_params['mlp_dims']}")
-        print(f"  Attention heads: {best_params['num_heads']}")
-        print(f"  Dropout: {best_params['dropout']}")
-        print(f"  Learning rate: {best_params['lr']:.6f}")
-        print(f"  Weight decay: {best_params['weight_decay']:.6f}")
-        
+        best_params = config["best_params"]
         model = GapPredictionGNN(
             num_node_features=dataset.num_node_features,
-            gat_dims=best_params['gat_dims'],
-            mlp_dims=best_params['mlp_dims'],
+            gat_dims=best_params["gat_dims"],
+            mlp_dims=best_params["mlp_dims"],
+            num_edge_features=dataset.num_edge_features,
             num_global_features=dataset.num_global_features,
-            num_heads=best_params['num_heads'],
-            dropout=best_params['dropout']
+            num_heads=best_params["num_heads"],
+            dropout=best_params["dropout"],
         ).to(device)
-        
-        total_params = model.count_parameters()
-        print(f"\nModel parameters: {total_params:,}")
-        
-        # 优化器和学习率调度
         optimizer = torch.optim.AdamW(
-            model.parameters(), 
-            lr=best_params['lr'], 
-            weight_decay=best_params['weight_decay']
+            model.parameters(),
+            lr=best_params["lr"],
+            weight_decay=best_params["weight_decay"],
         )
         scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            optimizer, mode='min', factor=0.5, patience=20, min_lr=1e-6
+            optimizer, mode="min", factor=0.5, patience=20, min_lr=1e-6
         )
-        
-        # 训练循环
+
         print("\n" + "=" * 60)
         print("Training")
         print("=" * 60)
-        
+        print(f"Device: {device}; model parameters: {model.count_parameters():,}")
+
         train_losses = []
         val_losses = []
-        best_val_mae = float('inf')
+        best_val_mae = float("inf")
         best_epoch = 0
         patience_counter = 0
         best_state = None
-        
+        best_optimizer_state = None
+        best_scheduler_state = None
+
         for epoch in range(1, num_epochs + 1):
-            # 训练
             train_loss = train_epoch(model, train_loader, optimizer, device)
-            
-            # 验证
-            val_r2, val_mae, val_rmse, _, _ = evaluate(model, val_loader, device)
-            
-            # 记录损失
+            val_r2, val_mae, _, _, _ = evaluate(model, val_loader, device)
             train_losses.append(train_loss)
             val_losses.append(val_mae)
-            
-            # 学习率调度
             scheduler.step(val_mae)
-            current_lr = optimizer.param_groups[0]['lr']
-            
-            # 打印进度
+            current_lr = optimizer.param_groups[0]["lr"]
+
             if epoch % 10 == 0 or epoch == 1:
-                print(f"Epoch {epoch:04d}/{num_epochs}: "
-                      f"Train Loss={train_loss:.4f}, "
-                      f"Val MAE={val_mae:.4f}, "
-                      f"Val R2={val_r2:.4f} | "
-                      f"LR={current_lr:.6f}")
-            
-            # 早停检查
+                print(
+                    f"Epoch {epoch:04d}/{num_epochs}: Train Loss={train_loss:.4f}, "
+                    f"Val MAE={val_mae:.4f}, Val R2={val_r2:.4f}, LR={current_lr:.6g}"
+                )
+
             if val_mae < best_val_mae:
-                best_val_mae = val_mae
+                best_val_mae = float(val_mae)
                 best_epoch = epoch
                 patience_counter = 0
-                best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
-                
-                if epoch % 10 == 0 or epoch == 1:
-                    print(f"  -> Best model saved (Val MAE: {val_mae:.4f})")
+                best_state = _state_to_cpu(model.state_dict())
+                # 权重、优化器和调度器必须来自同一个最佳 epoch。
+                best_optimizer_state = _state_to_cpu(optimizer.state_dict())
+                best_scheduler_state = _state_to_cpu(scheduler.state_dict())
             else:
                 patience_counter += 1
                 if patience_counter >= patience:
-                    print(f"\nEarly stopping at epoch {epoch}")
-                    print(f"Best validation MAE: {best_val_mae:.4f} at epoch {best_epoch}")
+                    print(f"Early stopping at epoch {epoch}; best epoch={best_epoch}")
                     break
-        
-        # 加载最佳模型
+
+        if best_state is None:
+            raise RuntimeError("Training finished without a valid best model state.")
+
         model.load_state_dict(best_state)
-        
-        # 保存模型
-        model_path = MODEL_DIR / "qm9_pretrained.pt"  # 模型保存在models根目录
-        torch.save({
-            'epoch': best_epoch,
-            'model_state_dict': model.state_dict(),
-            'optimizer_state_dict': optimizer.state_dict(),
-            'model_config': best_params,
-            'val_mae': best_val_mae,
-            'dataset_info': {
-                'num_node_features': dataset.num_node_features,
-                'num_edge_features': dataset.num_edge_features,
-                'num_global_features': dataset.num_global_features
-            }
-        }, model_path)
-        print(f"\nModel saved: {model_path}")
-        
-        # 测试集评估
-        print("\n" + "=" * 60)
-        print("Test set evaluation")
-        print("=" * 60)
-        
-        test_r2, test_mae, test_rmse, predictions, targets = evaluate(
-            model, test_loader, device
-        )
-        
-        print(f"\nTest set performance:")
-        print(f"  R2:   {test_r2:.4f}")
-        print(f"  MAE:  {test_mae:.4f}")
-        print(f"  RMSE: {test_rmse:.4f}")
-        
-        # 过拟合分析
-        overfitting_gap = test_mae - best_val_mae
-        print(f"\nOverfitting analysis:")
-        print(f"  MAE gap (test - val): {overfitting_gap:.4f}")
-        if overfitting_gap < 0.05:
-            print("  Status: Good generalization")
-        elif overfitting_gap < 0.1:
-            print("  Status: Acceptable")
-        else:
-            print("  Status: May need regularization")
-        
-        # 保存训练历史
-        print("\n" + "=" * 60)
-        print("Saving training history")
-        print("=" * 60)
-        
+        val_r2, restored_val_mae, val_rmse, _, _ = evaluate(model, val_loader, device)
+        test_r2, test_mae, test_rmse, _, _ = evaluate(model, test_loader, device)
+
+        model_path = MODEL_DIR / "qm9_pretrained.pt"
+        checkpoint = {
+            "epoch": best_epoch,
+            "model_state_dict": best_state,
+            "optimizer_state_dict": best_optimizer_state,
+            "scheduler_state_dict": best_scheduler_state,
+            "model_config": best_params,
+            "val_r2": float(val_r2),
+            "val_mae": float(restored_val_mae),
+            "val_rmse": float(val_rmse),
+            "test_r2": float(test_r2),
+            "test_mae": float(test_mae),
+            "test_rmse": float(test_rmse),
+            "dataset_info": {
+                "path": str(dataset_path.resolve()),
+                "sha256": dataset_hash,
+                "num_samples": len(dataset),
+                "num_node_features": dataset.num_node_features,
+                "num_edge_features": dataset.num_edge_features,
+                "num_global_features": dataset.num_global_features,
+            },
+            "split_indices": {
+                "train": train_indices.tolist(),
+                "val": val_indices.tolist(),
+                "test": test_indices.tolist(),
+            },
+            "training_info": {
+                "seed": RANDOM_SEED,
+                "train_ratio": 0.7,
+                "val_ratio": 0.15,
+                "batch_size": batch_size,
+                "max_epochs": num_epochs,
+                "patience": patience,
+                "config_completed_at": config["search_info"]["completed_at"],
+                "python_version": sys.version.split()[0],
+                "torch_version": torch.__version__,
+                "torch_geometric_version": torch_geometric.__version__,
+                "cuda_version": torch.version.cuda,
+            },
+        }
+        MODEL_DIR.mkdir(exist_ok=True, parents=True)
+        torch.save(checkpoint, model_path)
+
         history_path = PARAMS_DIR / "qm9_pretrain_history.npz"
-        history_path.parent.mkdir(exist_ok=True, parents=True)
+        PARAMS_DIR.mkdir(exist_ok=True, parents=True)
         np.savez(
             history_path,
-            train_losses=np.array(train_losses),
-            val_losses=np.array(val_losses),
+            train_losses=np.asarray(train_losses, dtype=float),
+            val_losses=np.asarray(val_losses, dtype=float),
             best_epoch=best_epoch,
-            best_val_mae=best_val_mae,
-            test_r2=test_r2,
-            test_mae=test_mae,
-            test_rmse=test_rmse
+            best_val_mae=float(restored_val_mae),
+            test_r2=float(test_r2),
+            test_mae=float(test_mae),
+            test_rmse=float(test_rmse),
+            train_indices=train_indices,
+            val_indices=val_indices,
+            test_indices=test_indices,
         )
-        print(f"Training history saved: {history_path}")
-        print("\nRun plot_pretrain_results.py to generate plots.")
-        
+
+        print("\n" + "=" * 60)
+        print("Final evaluation")
+        print("=" * 60)
+        print(f"Validation MAE: {restored_val_mae:.4f}")
+        print(f"Test R2/MAE/RMSE: {test_r2:.4f} / {test_mae:.4f} / {test_rmse:.4f}")
+        print(f"Model saved: {model_path}")
+        print(f"History saved: {history_path}")
         return True
-        
-    except Exception as e:
-        print(f"\nTraining failed: {e}")
+
+    except Exception as error:
+        print(f"\nTraining failed: {error}")
         import traceback
+
         traceback.print_exc()
         return False
 
 
-def main():
-    """主函数。"""
+def main() -> None:
+    """命令行入口。"""
     print("=" * 60)
     print("QM9 GNN Pretraining Script")
     print("=" * 60)
-    
-    # 创建输出目录
-    MODEL_DIR.mkdir(exist_ok=True, parents=True)
-    
-    # 检查配置文件
+
     config_path = PARAMS_DIR / "optuna_best_config.json"
-    
-    if not config_path.exists():
-        print(f"\nConfig file not found: {config_path}")
-        print("\nPlease run hyperparameter search first:")
-        print("  python scripts/models/optuna_gnn_framework.py")
-        sys.exit(1)
-    
-    print(f"\nConfig file found: {config_path}")
-    
-    # 加载配置
-    config = load_config(config_path)
-    
-    # 检查数据集
     dataset_path = DATA_DIR / "qm9_prepared.joblib"
-    
+    if not config_path.exists():
+        raise SystemExit(
+            f"Config file not found: {config_path}\n"
+            "Run scripts/models/optuna_gnn_framework.py first."
+        )
     if not dataset_path.exists():
-        print(f"\nDataset not found: {dataset_path}")
-        print("\nPlease run the following command first:")
-        print("  python scripts/input_preparation/input_graph_preparation.py")
-        sys.exit(1)
-    
-    print(f"Dataset found: {dataset_path}")
-    
-    # 开始训练
+        raise SystemExit(f"Dataset not found: {dataset_path}")
+
     success = pretrain_on_qm9(
         dataset_path=dataset_path,
-        config=config,
+        config=load_config(config_path),
         num_epochs=1000,
         patience=50,
-        batch_size=64
+        batch_size=64,
     )
-    
-    if success:
-        print("\n" + "=" * 60)
-        print("Pretraining completed!")
-        print("=" * 60)
-        print(f"\nGenerated files:")
-        print(f"  {MODEL_DIR / 'qm9_pretrained.pt'} - Pretrained model")
-        print(f"  {MODEL_DIR / 'params' / 'qm9_pretrain_history.npz'} - Training history")
-    else:
-        print("\n" + "=" * 60)
-        print("Pretraining failed!")
-        print("=" * 60)
-        sys.exit(1)
+    if not success:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

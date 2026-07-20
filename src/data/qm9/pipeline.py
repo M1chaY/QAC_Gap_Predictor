@@ -1,87 +1,111 @@
-"""
-QM9数据处理流水线
+"""QM9 data preparation pipelines."""
 
-整合QM9数据加载、提取、过滤功能的主入口。
-"""
+from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
 
+from src.data.qm9.curation import curate_qm9_dataset
 from src.data.qm9.loader import check_qm9_data, load_qm9_dataset
-from src.data.qm9.extractor import extract_qm9_all_info
-from src.data.qm9.atom_filter import filter_fluorine, filter_stereochemistry
-from src.data.qm9.smiles_converter import convert_to_standard_smiles
+from src.dataset.pipeline import convert_smiles_to_graphs_with_report
+from src.io.integrity import save_checksum
+from src.io.saver import save_graph_dataset
+from src.molecule.builder import conformer_provenance
+from src.molecule.features import descriptor_provenance
+from src.molecule.graph_converter import graph_provenance
+from src.molecule.runtime import rdkit_provenance
 
 
 def extract_qm9(qm9_dir: Path) -> pd.DataFrame:
-    """
-    从PyG的QM9数据生成精简CSV。
-
-    期望目录结构为::
-
-        <QM9_ROOT>/
-            raw/
-            processed/
-
-    Args:
-        qm9_dir: QM9根目录路径
-        
-    Returns:
-        pd.DataFrame: 包含SMILES和gap的最终数据集
-    """
-    from src.io.integrity import check_data_integrity, save_checksum
-    
-    qm9_raw_dir = qm9_dir / "raw"
-    qm9_processed_dir = qm9_dir / "processed"
-
-    check_qm9_data(qm9_raw_dir, qm9_processed_dir)
+    """Create the curated QM9 table while preserving source provenance."""
+    software_versions = {
+        **rdkit_provenance(),
+        **descriptor_provenance(),
+        **conformer_provenance(),
+        **graph_provenance(),
+    }
+    check_qm9_data(qm9_dir / "raw", qm9_dir / "processed")
+    dataset = load_qm9_dataset(qm9_dir)
+    curated, rejected, report = curate_qm9_dataset(dataset)
+    report["software_versions"] = software_versions
 
     final_output = qm9_dir / "qm9_final.csv"
+    rejected_output = qm9_dir / "qm9_rejected.csv"
+    final_output.parent.mkdir(parents=True, exist_ok=True)
+    curated.to_csv(final_output, index=False)
+    rejected.to_csv(rejected_output, index=False)
+    save_checksum(str(final_output), {"type": "qm9_curated", **report})
+    return curated
 
-    if final_output.exists():
-        print("\n" + "=" * 60)
-        print("Step 2: Checking Existing QM9 Dataset")
-        print("=" * 60)
-        
-        # 验证数据完整性
-        if check_data_integrity(str(final_output), verbose=True):
-            print(f"\nLoading validated qm9_final.csv: {final_output}")
-            df_final = pd.read_csv(final_output)
-            print(f"  Loaded samples: {len(df_final)}")
-            return df_final
-        else:
-            print("Existing data failed integrity check. Regenerating...")
 
-    dataset = load_qm9_dataset(qm9_dir)
-    df = extract_qm9_all_info(dataset)
-    df = filter_fluorine(df)
-    df = convert_to_standard_smiles(df)
-    df = filter_stereochemistry(df)
-
-    print("\n" + "=" * 60)
-    print("Step 7: Creating Final Dataset")
-    print("=" * 60)
-    
-    df_final = df[['SMILES', 'gap']].copy()
-    
-    print(f"\nFinal dataset statistics:")
-    print(f"  Total samples: {len(df_final)}")
-    print(f"  Gap range: {df_final['gap'].min():.4f} - {df_final['gap'].max():.4f} eV")
-    print(f"  Gap mean: {df_final['gap'].mean():.4f} eV")
-    
-    df_final.to_csv(final_output, index=False)
-    
-    # 保存校验和
-    metadata = {
-        "type": "qm9_extracted",
-        "total_samples": len(df_final),
-        "gap_min": float(df_final['gap'].min()),
-        "gap_max": float(df_final['gap'].max()),
-        "gap_mean": float(df_final['gap'].mean())
+def prepare_qm9_training_data(
+    qm9_dir: Path,
+    output_csv: Path,
+    output_joblib: Path,
+    report_path: Path,
+    rejected_path: Path,
+) -> dict:
+    """Download/load QM9, curate records, and generate the model-ready joblib."""
+    software_versions = {
+        **rdkit_provenance(),
+        **descriptor_provenance(),
+        **conformer_provenance(),
+        **graph_provenance(),
     }
-    save_checksum(str(final_output), metadata)
-    
-    print(f"\nFinal dataset saved to: {final_output}")
-    
-    return df_final
+    dataset = load_qm9_dataset(qm9_dir)
+    curated, rejected, report = curate_qm9_dataset(dataset)
+    report["software_versions"] = software_versions
+
+    graph_list, graph_metadata, graph_report = convert_smiles_to_graphs_with_report(
+        curated,
+        smiles_col="SMILES",
+        target_col="gap",
+    )
+    graph_metadata = graph_metadata.reset_index(drop=True)
+
+    if graph_report["failures"]:
+        failure_rows = []
+        for failure in graph_report["failures"]:
+            source_index = failure["index"]
+            row = curated.loc[source_index].to_dict()
+            row["rejection_reason"] = "graph_generation_failed"
+            row["conformer_status"] = failure["status"]
+            failure_rows.append(row)
+        rejected = pd.concat(
+            [rejected, pd.DataFrame(failure_rows)],
+            ignore_index=True,
+            sort=False,
+        )
+
+    output_csv.parent.mkdir(parents=True, exist_ok=True)
+    graph_metadata.to_csv(output_csv, index=False)
+    rejected.to_csv(rejected_path, index=False)
+
+    report["graph_generation"] = graph_report
+    report["final_training_samples"] = int(len(graph_metadata))
+    report["outputs"] = {
+        "curated_csv": str(output_csv),
+        "rejected_csv": str(rejected_path),
+        "prepared_joblib": str(output_joblib),
+    }
+
+    save_graph_dataset(
+        graph_list,
+        graph_metadata,
+        output_joblib,
+        smiles_col="SMILES",
+        target_col="gap",
+        provenance=software_versions,
+    )
+    save_checksum(str(output_csv), {"type": "qm9_curated", **report})
+    save_checksum(
+        str(output_joblib),
+        {"type": "qm9_prepared_graphs", **report},
+    )
+
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, ensure_ascii=False)
+    return report

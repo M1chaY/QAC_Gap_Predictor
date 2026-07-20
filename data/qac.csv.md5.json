@@ -1,12 +1,17 @@
 {
   "file_name": "qac.csv",
-  "md5": "57aa195546cecc12f755d3277ef2c238",
-  "size_bytes": 8342,
-  "created_at": "2026-02-01T16:55:24.239716",
+  "md5": "5e7525a5f6897431774b18244fe63eb3",
+  "size_bytes": 3452,
+  "created_at": "2026-07-17T12:10:11.742610",
   "metadata": {
-    "type": "qac_preprocessed",
+    "type": "qac_dft_gold",
     "total_samples": 124,
-    "smiles_col": "SMILES",
-    "target_col": "gap"
+    "columns": [
+      "SMILES",
+      "gap"
+    ],
+    "policy": "finite DFT gaps from validated QAC SMILES",
+    "validated_smiles_md5": "239dcacff27df56d20dd05b115c05395",
+    "dft_gold_md5": "881c749fcd63f52cf75982124161eb22"
   }
 }

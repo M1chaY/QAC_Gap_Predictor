@@ -8,11 +8,8 @@ from pathlib import Path
 from typing import Optional
 
 import pandas as pd
-from rdkit import Chem
-from rdkit.Chem import Descriptors, GraphDescriptors, rdMolDescriptors
 
-
-FEATURE_COLUMNS = ["mol_weight", "num_rotatable_bonds", "bertz_ct"]
+from src.molecule.features import FEATURE_COLUMNS, compute_features_from_smiles
 
 
 def compute_molecular_descriptors(smiles: str) -> Optional[dict]:
@@ -25,22 +22,9 @@ def compute_molecular_descriptors(smiles: str) -> Optional[dict]:
     Returns:
         dict: 包含mol_weight, num_rotatable_bonds, bertz_ct，失败返回None
     """
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        return None
-
-    mol = Chem.AddHs(mol)
-    mol_no_h = Chem.RemoveHs(mol)
-
-    try:
-        return {
-            "mol_weight": Descriptors.MolWt(mol),
-            "num_rotatable_bonds": rdMolDescriptors.CalcNumRotatableBonds(mol),
-            "bertz_ct": GraphDescriptors.BertzCT(mol_no_h),
-        }
-    except Exception as exc:
-        print(f"Error computing descriptors for SMILES '{smiles}': {exc}")
-        return None
+    # Keep the historical QM9 API, but delegate to the descriptor function
+    # shared by QM9 pretraining and QAC fine-tuning/prediction.
+    return compute_features_from_smiles(smiles)
 
 
 def preprocess_qm9_dataset(

@@ -16,6 +16,10 @@ import sys
 import warnings
 from pathlib import Path
 
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
 import numpy as np
 import torch
 from torch_geometric.loader import DataLoader
@@ -25,7 +29,6 @@ from src import (
     GapPredictionGNN,
     evaluate,
     set_seed,
-    split_dataset,
     plot_actual_vs_predicted,
     plot_loss_curves
 )
@@ -33,7 +36,6 @@ from src import (
 # 忽略torch-scatter警告
 warnings.filterwarnings("ignore", message=".*torch-scatter.*")
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 MODEL_DIR = PROJECT_ROOT / "models"
 
@@ -43,6 +45,68 @@ PARAMS_DIR = MODEL_DIR / "params"
 
 # 固定随机种子（与训练阶段一致）
 RANDOM_SEED = 42
+
+
+def _as_valid_indices(values, dataset_size: int, label: str) -> np.ndarray:
+    """把检查点索引转成数组并检查范围和重复项。"""
+    indices = np.asarray(values, dtype=int)
+    if indices.ndim != 1:
+        raise ValueError(f"Saved {label} indices must be one-dimensional.")
+    if len(np.unique(indices)) != len(indices):
+        raise ValueError(f"Saved {label} indices contain duplicates.")
+    if len(indices) and (indices.min() < 0 or indices.max() >= dataset_size):
+        raise ValueError(f"Saved {label} indices are outside the dataset range.")
+    return indices
+
+
+def resolve_evaluation_indices(
+    checkpoint: dict,
+    dataset_size: int,
+    model_type: str,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """优先复用训练时保存的索引，并兼容旧检查点。"""
+    if model_type == "finetune":
+        finetune_info = checkpoint.get("finetune_info", {})
+        saved_train = finetune_info.get("train_indices")
+        saved_test = finetune_info.get("test_indices")
+        if saved_train is not None and saved_test is not None:
+            return (
+                _as_valid_indices(saved_train, dataset_size, "train"),
+                np.asarray([], dtype=int),
+                _as_valid_indices(saved_test, dataset_size, "test"),
+            )
+
+        # 旧检查点没有保存索引时，按其中记录的种子和划分算法复现。
+        seed = int(finetune_info.get("seed", RANDOM_SEED))
+        num_samples = int(finetune_info.get("num_samples", 100))
+        legacy_split = bool(finetune_info.get("legacy_split", True))
+        if legacy_split:
+            all_indices = np.random.RandomState(seed).permutation(dataset_size)
+        else:
+            all_indices = np.random.default_rng(seed).permutation(dataset_size)
+        return (
+            all_indices[:num_samples],
+            np.asarray([], dtype=int),
+            all_indices[num_samples:],
+        )
+
+    saved = checkpoint.get("split_indices", {})
+    if all(name in saved for name in ("train", "val", "test")):
+        return tuple(
+            _as_valid_indices(saved[name], dataset_size, name)
+            for name in ("train", "val", "test")
+        )
+
+    # 兼容旧预训练检查点：仍使用原脚本固定的 70:15:15 划分。
+    seed = int(checkpoint.get("training_info", {}).get("seed", RANDOM_SEED))
+    all_indices = np.random.RandomState(seed).permutation(dataset_size)
+    train_size = int(dataset_size * 0.7)
+    val_size = int(dataset_size * 0.15)
+    return (
+        all_indices[:train_size],
+        all_indices[train_size : train_size + val_size],
+        all_indices[train_size + val_size :],
+    )
 
 # 模型配置映射
 MODEL_CONFIGS = {
@@ -162,26 +226,23 @@ def load_model_and_evaluate(
     print("=" * 60)
     
     dataset = PreparedGraphDataset(dataset_path)
-    
-    # 根据模型类型划分数据集
-    is_finetune = (model_type == "finetune")
-    
-    if is_finetune:
-        # QAC微调：使用与训练相同的划分方式
-        np.random.seed(RANDOM_SEED)
-        all_indices = np.random.permutation(len(dataset))
-        num_samples = checkpoint.get('finetune_info', {}).get('num_samples', 100)
-        train_indices = all_indices[:num_samples]
-        test_indices = all_indices[num_samples:]
-        train_data = [dataset[i] for i in train_indices]
-        test_data = [dataset[i] for i in test_indices]
-        val_data = []
-    else:
-        # QM9预训练：使用标准划分
-        train_data, val_data, test_data = split_dataset(
-            dataset, train_ratio=0.7, val_ratio=0.15, seed=RANDOM_SEED
+    dataset_info = checkpoint.get('dataset_info', {})
+    expected_edge_features = dataset_info.get('num_edge_features', 1)
+    if dataset.num_edge_features != expected_edge_features:
+        raise ValueError(
+            "Edge feature mismatch: checkpoint expects "
+            f"{expected_edge_features}, but dataset provides "
+            f"{dataset.num_edge_features}"
         )
     
+    # 直接使用训练时保存的划分；旧检查点才回退到确定性复现。
+    train_indices, val_indices, test_indices = resolve_evaluation_indices(
+        checkpoint, len(dataset), model_type
+    )
+    train_data = [dataset[int(index)] for index in train_indices]
+    val_data = [dataset[int(index)] for index in val_indices]
+    test_data = [dataset[int(index)] for index in test_indices]
+
     print(f"\nDataset split:")
     print(f"  Train: {len(train_data)} samples")
     if val_data:
@@ -201,6 +262,7 @@ def load_model_and_evaluate(
         num_node_features=dataset.num_node_features,
         gat_dims=model_config['gat_dims'],
         mlp_dims=model_config['mlp_dims'],
+        num_edge_features=expected_edge_features,
         num_global_features=dataset.num_global_features,
         num_heads=model_config['num_heads'],
         dropout=model_config['dropout']

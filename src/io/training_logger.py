@@ -118,7 +118,7 @@ def log_trial_end(
     Args:
         logger: 日志记录器
         trial_number: trial编号
-        best_val_mae: 最佳验证MAE
+        best_val_mae: 最佳配置复训后的验证MAE
         total_epochs: 总训练epoch数
         status: 结束状态（COMPLETED/PRUNED/EARLY_STOPPED）
     """
@@ -162,7 +162,7 @@ def log_search_summary(
         else:
             logger.info(f"  {key}: {value}")
     logger.info("")
-    logger.info(f"Best Validation MAE: {best_val_mae:.4f}")
+    logger.info(f"Retrained Validation MAE: {best_val_mae:.4f}")
     logger.info("")
     logger.info("Test Set Performance:")
     for key, value in test_metrics.items():

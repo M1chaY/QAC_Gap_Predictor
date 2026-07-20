@@ -27,21 +27,23 @@ QAC 枚举与 PubChem 校验 ──> QAC 图数据 ────────┤
 
 ## 仓库中的现成数据与模型
 
-仓库已包含一次完整运行的中间产物和结果，可直接用于阅读或复现实验：
+仓库保留原始输入、当前 QM9 清洗产物和历史模型。2026-07-16 数据重构前的派生数据已整体归档，模型与训练脚本未重跑：
 
 | 文件 | 内容 |
 | --- | --- |
-| `data/qm9.csv` | 30,937 条 QM9 预处理样本 |
-| `data/qm9_prepared.joblib` | 供 PyTorch Geometric 加载的 QM9 图数据 |
-| `data/qac.csv` | 124 条带能隙标签的 QAC 微调样本 |
-| `data/qac_prepared.joblib` | QAC 图数据 |
-| `data/qac_results.csv` | 377 条 QAC 的合并结果（含 PubChem 属性、CAS、真实或预测能隙） |
+| `data/qm9/raw/` | PyG 下载的官方 QM9 原始文件 |
+| `data/qm9.csv` | 27,111 条通过化学身份检查的 QM9 样本 |
+| `data/qm9_prepared.joblib` | 27,076 个供 PyTorch Geometric 加载的 QM9 图 |
+| `data/qm9_curation_report.json` | 各筛选阶段、拒绝原因和构图结果计数 |
+| `data/qm9_rejected.csv` | 被排除 QM9 记录及逐条原因 |
+| `data/qac/qac_gap.xlsx`、`data/qac/dataset_qac_c20.csv` | 保留的原始 QAC 输入 |
+| `history/2026-07-16_before_qm9_data_refactor/` | 重构前 QM9/QAC 派生数据及新旧对比报告 |
 | `models/qm9_pretrained.pt` | QM9 预训练检查点 |
-| `models/qac_finetuned.pt`、`models/qac_finetuned_enhanced.pt` | QAC 微调检查点 |
+| `models/qac_finetuned.pt` | 统一 QAC 微调检查点（策略记录在 checkpoint 中） |
 | `models/qac_c20_gap.csv` | QAC 批量预测输出 |
 | `models/params/optuna_best_config.json` | 已搜索到的最佳模型配置与 QM9 验证/测试结果 |
 
-当前保存的 Optuna 最佳配置使用 3 层 GAT（96/112/96 维）、8 个注意力头和 5 层 MLP；对应记录的 QM9 测试集 MAE 为 0.1828 eV、R² 为 0.9536。该结果是仓库内历史产物，并非本 README 生成时重新训练得到的结果。
+当前保存的 Optuna 最佳配置使用 3 层 GAT（96/112/96 维）、8 个注意力头和 5 层 MLP；对应记录的 QM9 测试集 MAE 为 0.1828 eV、R² 为 0.9536。该配置、检查点和指标均为数据重构前的历史产物；本次只重建训练数据，没有重新调参、预训练或微调。
 
 ## 环境安装
 
@@ -69,7 +71,7 @@ conda install -c conda-forge rdkit
 
 ### 1. 构建或校验 QAC 数据集（可选）
 
-`scripts/dataset_preparation/dataset_qac_workflow.py` 是交互式工作流，用于生成 C20 以内的 QAC、查询 PubChem CID 和属性、查询卤化盐 CAS，并清理与校验数据。
+`scripts/dataset_preparation/dataset_qac_workflow.py` 是交互式工作流，用于枚举内置烷基片段空间中的 C20 QAC、查询 PubChem CID、清洗明确存在的结构、按CID获取属性并查询卤化盐CAS。网络错误与“数据库不存在”分开记录，所有网络阶段均支持断点续查。
 
 ```bash
 python scripts/dataset_preparation/dataset_qac_workflow.py
@@ -77,22 +79,29 @@ python scripts/dataset_preparation/dataset_qac_workflow.py
 
 它会写入 `data/qac/`，其中 `mol_files/` 保存由 SMILES 生成的 3D MOL 文件。该流程依赖网络访问 PubChem。
 
-QM9 的抽取与预处理也提供了交互式入口：
+QM9 的抽取、清洗和 joblib 构建由一个可复现入口完成：
 
 ```bash
 python scripts/dataset_preparation/dataset_qm9_workflow.py
 ```
 
+该流程保留历史研究范围（排除 F，并排除 canonical SMILES 中带 `@`、`/`、`\` 的记录），然后要求源原子组成与 canonical 分子式一致、canonical 分子净形式电荷为零，并整组排除重复 canonical SMILES。输出包括清洗 CSV、拒绝清单、计数报告和模型兼容的 joblib。
+
 ### 2. 生成训练所需图数据
 
-仓库已有 `*.prepared.joblib` 文件时可跳过。若重新构建，可先生成标准 CSV：
+QM9 工作流已直接生成 `data/qm9_prepared.joblib`；兼容入口 `input_qm9_foundation.py` 执行同一流程：
 
 ```bash
 python scripts/input_preparation/input_qm9_foundation.py
+```
+
+QAC 金值派生表先由已验证候选和只读DFT工作簿生成：
+
+```bash
 python scripts/input_preparation/input_qac_foundation.py
 ```
 
-再运行交互式图数据准备脚本，并按提示输入 CSV/Excel 路径、输出路径、SMILES 列名和目标列名：
+输出 `data/qac.csv` 严格只有 `SMILES` 和 `gap` 两列。再运行交互式图数据准备脚本，由当前RDKit统一计算描述符并生成joblib：
 
 ```bash
 python scripts/input_preparation/input_graph_preparation.py
@@ -108,25 +117,30 @@ python scripts/models/gnn_pretrain_onqm9.py
 python scripts/models/plot_pretrain_results.py
 ```
 
-超参数搜索固定随机种子 42，按 70%/15%/15% 划分 QM9，并以验证集 MAE 为目标。搜索结果写入 `models/params/optuna_best_config.json`；预训练检查点和训练历史分别写入 `models/qm9_pretrained.pt` 与 `models/params/qm9_pretrain_history.npz`。
+超参数搜索固定随机种子 42，按 70%/15%/15% 划分唯一 SMILES 的 QM9，并以验证集 MAE 为目标。每个 trial 与最佳配置复训使用隔离的随机状态；剪枝 trial 不参与搜索早停。搜索结果写入 `models/params/optuna_best_config.json`，完整 trial 分别保存在 `optuna_qm9_study.db` 和 `optuna_trials.csv`。报告将搜索阶段最佳 MAE 与最佳配置复训后的验证 MAE 分开记录；预训练检查点和训练历史分别写入 `models/qm9_pretrained.pt` 与 `models/params/qm9_pretrain_history.npz`。
 
 ### 4. 在 QAC 数据集上微调
 
-基础版微调：
+统一微调入口：
 
 ```bash
 python scripts/models/gnn_finetune_onqac.py
 ```
 
-增强版微调：
+脚本提供六个常用预设；默认保留原增强版的 C 策略和双增强：
 
 ```bash
-python scripts/models/gnn_finetune_onqac_enhanced.py
+python scripts/models/gnn_finetune_onqac.py --preset baseline
+python scripts/models/gnn_finetune_onqac.py --preset all_trainable_augmented
+python scripts/models/gnn_finetune_onqac.py --preset head_only
+python scripts/models/gnn_finetune_onqac.py --preset head_only_augmented
+python scripts/models/gnn_finetune_onqac.py --preset last_gat_plus_head
+python scripts/models/gnn_finetune_onqac.py --preset last_gat_plus_head_augmented
 ```
 
-两者均基于 QM9 检查点，使用 5 折交叉验证。增强版额外支持选择性解冻（默认最后一层 GAT 加回归头）以及坐标噪声和节点掩码增强。产物分别保存为 `models/qac_finetuned.pt` 和 `models/qac_finetuned_enhanced.pt`，训练记录在 `models/params/`。
+冻结策略为 A（全部参数）、B（仅 MLP 头部）或 C（最后一层 GAT 加 MLP 头部）。坐标噪声与节点掩码可通过 `--coord-noise-std` 和 `--node-mask-ratio` 独立覆盖，因此也支持仅开启一种增强。统一产物保存为 `models/qac_finetuned.pt`，实际策略、增强强度和随机种子均记录在 checkpoint 中。
 
-使用当前种子 42 和另外 4 个种子重复训练增强版模型：
+使用当前种子 42 和另外 4 个种子重复训练默认迁移策略：
 
 ```bash
 python scripts/models/gnn_finetune_onqac_multiseed.py
@@ -146,14 +160,14 @@ python scripts/models/gnn_finetune_repeated_seeds.py
 
 ### 5. 批量预测并汇总结果
 
-基础预测脚本读取 `data/qac/qac_gap.xlsx` 和 `models/qac_finetuned.pt`，向输出表添加 `predicted_gap`：
+预测脚本读取CID验证后的候选全集 `data/qac/dataset_qac_c20_with_cid_cleaned.csv` 和微调模型。DFT Excel只提供可用的 `SMILES, gap` 金值；候选描述符由当前RDKit重新计算：
 
 ```bash
 python scripts/models/prediction.py
 python scripts/data/merge_qac_results.py
 ```
 
-预测结果默认写入 `models/qac_c20_gap.csv`；合并脚本以 SMILES 为键，与已校验的 QAC 基础表左连接，生成 `data/qac_results.csv`。
+三维构象采用固定seed的ETKDG和确定性随机坐标回退。预测结果默认写入 `models/qac_c20_gap.csv`；合并脚本以 SMILES 为一对一键，与含属性/CAS的QAC基础表左连接，生成 `data/qac_results.csv` 和漏匹配报告。
 
 ### 6. 可视化候选物
 
@@ -188,5 +202,5 @@ QAC_Gap_Predictor/
 
 - 能隙预测值是模型估计，适合用于候选物排序和筛选，不能替代量子化学计算或实验测量。
 - 3D 构象由 RDKit 在运行时生成；随机种子虽固定，跨 RDKit、PyTorch 或 CUDA 版本的结果仍可能略有差异。
-- 当前 `prediction.py` 使用基础微调权重 `qac_finetuned.pt`。如需用增强权重预测，应在脚本中将模型路径改为 `qac_finetuned_enhanced.pt`，并确认其检查点格式兼容。
+- `prediction.py` 统一读取 `qac_finetuned.pt`；具体冻结和增强策略可从 checkpoint 的 `finetune_info` 追溯。
 - `scripts/input_preparation/input_graph_preparation.py` 是交互式脚本；子目录旧 README 中展示的命令行参数形式并不适用于当前实现。

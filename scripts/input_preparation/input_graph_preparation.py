@@ -109,14 +109,14 @@ def main():
         )
         
         print("=" * 60)
-        print("✅ 工作流完成！")
+        print("[OK] 工作流完成！")
         print("=" * 60)
         
     except KeyboardInterrupt:
         print("\n\n用户中断操作")
         sys.exit(0)
     except Exception as e:
-        print(f"\n❌ 错误: {e}")
+        print(f"\n[ERROR] 错误: {e}")
         sys.exit(1)
 
 

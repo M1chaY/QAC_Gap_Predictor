@@ -13,7 +13,7 @@ import torch
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.models.gnn_finetune_onqac_enhanced import finetune_on_qac
+from scripts.models.gnn_finetune_onqac import finetune_on_qac
 
 
 DATA_DIR = PROJECT_ROOT / "data"
@@ -49,6 +49,9 @@ def summarize_by_seed(results: list[dict]) -> list[dict]:
     summaries = []
     for seed in SELECTED_SEEDS:
         seed_rows = [row for row in results if row["seed"] == seed]
+        # 历史模型可能已归档；没有有效运行的种子不参与统计。
+        if not seed_rows:
+            continue
         item = {"seed": seed, "num_runs": len(seed_rows)}
         for metric in ("cv_avg_mae", "test_mae", "test_rmse", "test_r2"):
             values = np.asarray([row[metric] for row in seed_rows], dtype=float)
@@ -64,6 +67,9 @@ def summarize_by_seed(results: list[dict]) -> list[dict]:
 
 
 def save_reports(results: list[dict]) -> None:
+    if not results:
+        print("No completed runs found; reports were not written.")
+        return
     PARAMS_DIR.mkdir(exist_ok=True, parents=True)
     results.sort(key=lambda row: (row["seed"], row["run"]))
     with RESULTS_PATH.open("w", encoding="utf-8", newline="") as file:
@@ -82,27 +88,46 @@ def save_reports(results: list[dict]) -> None:
 
 
 def existing_runs() -> list[dict]:
+    """发现确实存在的模型/历史文件，跳过已归档或不完整的运行。"""
     results = []
+    seen_models = set()
+
+    def append_if_complete(
+        seed: int, run_label: str, model_path: Path, history_path: Path
+    ) -> None:
+        if not model_path.exists() or not history_path.exists():
+            missing = [
+                str(path.relative_to(PROJECT_ROOT))
+                for path in (model_path, history_path)
+                if not path.exists()
+            ]
+            print(
+                f"Skipping incomplete existing run seed={seed}, {run_label}; "
+                f"missing: {', '.join(missing)}"
+            )
+            return
+        resolved_model = model_path.resolve()
+        if resolved_model in seen_models:
+            return
+        seen_models.add(resolved_model)
+        results.append(
+            read_checkpoint_result(seed, run_label, model_path, history_path)
+        )
+
     for seed in SELECTED_SEEDS:
-        model_path = MODEL_DIR / f"qac_finetuned_enhanced_seed_{seed}.pt"
+        model_path = MODEL_DIR / f"qac_finetuned_seed_{seed}.pt"
         repeat = 2 if seed == 42 else 1
         history_path = (
             PARAMS_DIR
-            / f"qac_finetune_history_enhanced_seed_{seed}_repeat_{repeat}.npz"
+            / f"qac_finetune_history_seed_{seed}_repeat_{repeat}.npz"
         )
-        results.append(
-            read_checkpoint_result(
-                seed, f"repeat_{repeat}", model_path, history_path
-            )
-        )
+        append_if_complete(seed, f"repeat_{repeat}", model_path, history_path)
 
-    results.append(
-        read_checkpoint_result(
-            42,
-            "repeat_1",
-            MODEL_DIR / "qac_finetuned_enhanced.pt",
-            PARAMS_DIR / "qac_finetune_history_enhanced_seed_42_repeat_1.npz",
-        )
+    append_if_complete(
+        42,
+        "repeat_1",
+        MODEL_DIR / "qac_finetuned.pt",
+        PARAMS_DIR / "qac_finetune_history_seed_42_repeat_1.npz",
     )
     return results
 
@@ -119,6 +144,15 @@ def planned_repetitions() -> list[tuple[int, int]]:
 def main() -> int:
     pretrained_path = MODEL_DIR / "qm9_pretrained.pt"
     dataset_path = DATA_DIR / "qac_prepared.joblib"
+    missing_inputs = [path for path in (pretrained_path, dataset_path) if not path.exists()]
+    if missing_inputs:
+        print(
+            "Cannot start repeated training; missing required inputs: "
+            + ", ".join(str(path.relative_to(PROJECT_ROOT)) for path in missing_inputs),
+            file=sys.stderr,
+        )
+        return 2
+
     results = existing_runs()
     plan = planned_repetitions()
 
@@ -129,8 +163,8 @@ def main() -> int:
     failed = []
     for index, (seed, repeat) in enumerate(plan, start=1):
         suffix = f"seed_{seed}_repeat_{repeat}"
-        model_path = MODEL_DIR / f"qac_finetuned_enhanced_{suffix}.pt"
-        history_path = PARAMS_DIR / f"qac_finetune_history_enhanced_{suffix}.npz"
+        model_path = MODEL_DIR / f"qac_finetuned_{suffix}.pt"
+        history_path = PARAMS_DIR / f"qac_finetune_history_{suffix}.npz"
         print("\n" + "#" * 72)
         print(f"New run {index}/{len(plan)}: seed={seed}, repeat={repeat}")
         print("#" * 72)
@@ -154,6 +188,7 @@ def main() -> int:
                 node_mask_ratio=0.1,
                 seed=seed,
                 output_suffix=suffix,
+                preset_name="last_gat_plus_head_augmented",
             )
 
         if success:

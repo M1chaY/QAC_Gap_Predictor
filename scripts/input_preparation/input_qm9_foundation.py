@@ -1,16 +1,25 @@
-from src import preprocess_qm9_dataset
+"""Compatibility entry point for the curated QM9 preparation workflow."""
+
+import sys
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import prepare_qm9_training_data
 from src.path import DATA_DIR, QM9_DIR
 
+
 def main():
-    preprocess_qm9_dataset(
-        input_csv=QM9_DIR / "qm9_final.csv",
+    prepare_qm9_training_data(
+        qm9_dir=QM9_DIR,
         output_csv=DATA_DIR / "qm9.csv",
-        smiles_col="SMILES",
-        target_col="gap"
+        output_joblib=DATA_DIR / "qm9_prepared.joblib",
+        report_path=DATA_DIR / "qm9_curation_report.json",
+        rejected_path=DATA_DIR / "qm9_rejected.csv",
     )
+
 
 if __name__ == "__main__":
     main()
-    # 释放资源
-    import gc
-    gc.collect()

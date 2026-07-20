@@ -31,7 +31,9 @@ def train_epoch(model, loader, optimizer, device) -> float:
         optimizer.zero_grad()
         
         out = model(data)
-        loss = F.l1_loss(out.squeeze(), data.y)
+        # reshape(-1) 在最后一个 batch 仅含一个样本时仍保持一维，
+        # 避免 squeeze() 把输出压成标量并触发广播或 numpy 标量错误。
+        loss = F.l1_loss(out.reshape(-1), data.y.reshape(-1))
         
         loss.backward()
         optimizer.step()
@@ -61,8 +63,8 @@ def evaluate(model, loader, device) -> tuple:
         for data in loader:
             data = data.to(device)
             out = model(data)
-            predictions.extend(out.squeeze().cpu().numpy())
-            targets.extend(data.y.cpu().numpy())
+            predictions.extend(out.reshape(-1).cpu().numpy())
+            targets.extend(data.y.reshape(-1).cpu().numpy())
     
     predictions = np.array(predictions)
     targets = np.array(targets)
@@ -93,7 +95,7 @@ def compute_loss(model, loader, device) -> float:
         for data in loader:
             data = data.to(device)
             out = model(data)
-            loss = F.l1_loss(out.squeeze(), data.y)
+            loss = F.l1_loss(out.reshape(-1), data.y.reshape(-1))
             total_loss += loss.item() * data.num_graphs
     
     return total_loss / len(loader.dataset)

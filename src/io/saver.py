@@ -11,13 +11,19 @@ import joblib
 import pandas as pd
 from torch_geometric.data import Data
 
+from src.molecule.builder import conformer_provenance
+from src.molecule.features import descriptor_provenance
+from src.molecule.graph_converter import graph_provenance
+from src.molecule.runtime import rdkit_provenance
+
 
 def save_graph_dataset(
     graph_list: List[Data],
     df: pd.DataFrame,
     output_path: Path,
     smiles_col: str = "SMILES",
-    target_col: str = "gap"
+    target_col: str = "gap",
+    provenance: dict | None = None,
 ) -> None:
     """
     保存图数据集为joblib格式。
@@ -39,12 +45,22 @@ def save_graph_dataset(
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
+    artifact_provenance = {
+        **rdkit_provenance(),
+        **descriptor_provenance(),
+        **conformer_provenance(),
+        **graph_provenance(),
+    }
+    if provenance:
+        artifact_provenance.update(provenance)
+
     dataset = {
         "graphs": graph_list,
         "metadata": df,
         "smiles_col": smiles_col,
         "target_col": target_col,
-        "num_samples": len(graph_list)
+        "num_samples": len(graph_list),
+        "provenance": artifact_provenance,
     }
     
     print(f"Saving dataset to: {output_path}")

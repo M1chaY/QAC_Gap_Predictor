@@ -1,3 +1,12 @@
+"""从已验证QAC集合提取两列DFT金值表。"""
+
+import sys
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
 from src import preprocess_qac_dataset
 from src.path import DATA_DIR, QAC_DIR
 

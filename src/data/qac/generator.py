@@ -17,7 +17,7 @@ class QACGenerator:
     """
     季铵离子(QAC)化合物生成器。
     
-    系统性生成所有可能的季铵离子化合物组合。
+    系统性生成内置烷基片段库覆盖的季铵离子组合。
     """
 
     def __init__(self, max_carbons: int):
@@ -28,6 +28,8 @@ class QACGenerator:
             max_carbons: 最大碳原子数限制
         """
         self.max_carbons = max_carbons
+        if max_carbons < 4:
+            raise ValueError("max_carbons must be at least 4 for a tetraalkyl QAC.")
         self.alkyl_groups = generate_alkyl_groups(max_carbons)
 
     def generate_compounds(self, verbose: bool = True) -> Tuple[List, Dict]:
@@ -44,7 +46,8 @@ class QACGenerator:
                 - compounds: 排序后的化合物列表，每个元素为(carbon_count, smiles)
                 - carbon_distribution: 碳原子数分布字典
         """
-        unique_compounds = set()
+        compounds = []
+        unique_smiles = set()
         carbon_distribution = defaultdict(int)
 
         if verbose:
@@ -68,8 +71,9 @@ class QACGenerator:
 
             canonical_smiles, carbon_count = get_canonical_smiles(mol)
 
-            if canonical_smiles not in {c[1] for c in unique_compounds}:
-                unique_compounds.add((carbon_count, canonical_smiles))
+            if canonical_smiles not in unique_smiles:
+                unique_smiles.add(canonical_smiles)
+                compounds.append((carbon_count, canonical_smiles))
                 carbon_distribution[carbon_count] += 1
 
-        return sorted(unique_compounds), dict(carbon_distribution)
+        return sorted(compounds), dict(carbon_distribution)

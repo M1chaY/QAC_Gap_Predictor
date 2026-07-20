@@ -4,6 +4,7 @@
 批量计算分子全局特征。
 """
 
+import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
@@ -12,7 +13,8 @@ from src.molecule.features import compute_features_from_smiles, FEATURE_COLUMNS
 
 def compute_global_features(
     df: pd.DataFrame, 
-    smiles_col: str = "SMILES"
+    smiles_col: str = "SMILES",
+    force_recompute: bool = False,
 ) -> pd.DataFrame:
     """
     计算全局分子特征（如果不存在）。
@@ -31,9 +33,14 @@ def compute_global_features(
     """
     has_all_features = all(col in df.columns for col in FEATURE_COLUMNS)
     
-    if has_all_features:
-        print("Global features already exist, skipping computation")
-        return df
+    if has_all_features and not force_recompute:
+        numeric = df[FEATURE_COLUMNS].apply(pd.to_numeric, errors="coerce")
+        if np.isfinite(numeric.to_numpy(dtype=float)).all():
+            df = df.copy()
+            df[FEATURE_COLUMNS] = numeric
+            print("Finite global features already exist, skipping computation")
+            return df
+        print("Existing global features are incomplete/non-finite; recomputing all")
     
     print("Computing global molecular features...")
     

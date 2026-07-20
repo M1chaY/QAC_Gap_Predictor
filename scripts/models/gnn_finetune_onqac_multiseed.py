@@ -1,4 +1,4 @@
-"""使用多个随机种子重复训练增强版 QAC 迁移学习模型。"""
+"""使用多个随机种子重复训练统一 QAC 脚本的默认迁移策略。"""
 
 import argparse
 import csv
@@ -13,7 +13,7 @@ import torch
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.models.gnn_finetune_onqac_enhanced import finetune_on_qac
+from scripts.models.gnn_finetune_onqac import finetune_on_qac
 
 
 DATA_DIR = PROJECT_ROOT / "data"
@@ -27,15 +27,18 @@ def resolve_baseline_history_path(seed: int) -> Path:
     """兼容重复实验统一命名后的基线历史路径。"""
     repeat = 2 if seed == 42 else 1
     candidates = [
+        PARAMS_DIR / f"qac_finetune_history_seed_{seed}_repeat_{repeat}.npz",
+        PARAMS_DIR / f"qac_finetune_history_seed_{seed}.npz",
+        # 兼容合并前已经生成的历史文件名。
         PARAMS_DIR / f"qac_finetune_history_enhanced_seed_{seed}_repeat_{repeat}.npz",
         PARAMS_DIR / f"qac_finetune_history_enhanced_seed_{seed}.npz",
     ]
-    return next((path for path in candidates if path.exists()), candidates[-1])
+    return next((path for path in candidates if path.exists()), candidates[1])
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run enhanced QAC transfer learning with multiple random seeds."
+        description="Run the default QAC transfer-learning preset with multiple seeds."
     )
     parser.add_argument(
         "--seeds",
@@ -71,7 +74,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def read_run_result(seed: int) -> dict:
-    model_path = MODEL_DIR / f"qac_finetuned_enhanced_seed_{seed}.pt"
+    model_path = MODEL_DIR / f"qac_finetuned_seed_{seed}.pt"
     checkpoint = torch.load(model_path, map_location="cpu", weights_only=False)
     return {
         "seed": seed,
@@ -164,7 +167,7 @@ def main() -> int:
         print("\n" + "#" * 72)
         print(f"Run {run_index}/{len(args.seeds)} - seed={seed}")
         print("#" * 72)
-        model_path = MODEL_DIR / f"qac_finetuned_enhanced_seed_{seed}.pt"
+        model_path = MODEL_DIR / f"qac_finetuned_seed_{seed}.pt"
         history_path = resolve_baseline_history_path(seed)
         if args.skip_existing and model_path.exists() and history_path.exists():
             print(f"Reusing completed checkpoint: {model_path}")
@@ -186,6 +189,7 @@ def main() -> int:
             node_mask_ratio=0.1,
             seed=seed,
             output_suffix=f"seed_{seed}",
+            preset_name="last_gat_plus_head_augmented",
         )
         if success:
             results.append(read_run_result(seed))

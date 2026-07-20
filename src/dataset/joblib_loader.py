@@ -39,7 +39,8 @@ def load_prepared_dataset(dataset_path: Path) -> Tuple[List[Data], pd.DataFrame,
     info = {
         "smiles_col": dataset.get("smiles_col", "SMILES"),
         "target_col": dataset.get("target_col", "gap"),
-        "num_samples": dataset.get("num_samples", len(graph_list))
+        "num_samples": dataset.get("num_samples", len(graph_list)),
+        "provenance": dataset.get("provenance", {}),
     }
     
     print(f"Loaded: {info['num_samples']} graph objects")

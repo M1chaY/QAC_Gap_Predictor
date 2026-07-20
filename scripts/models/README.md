@@ -26,9 +26,9 @@ python scripts/models/gnn_pretrain_onqm9.py
 | ---- | ---- |
 | `optuna_gnn_framework.py` | Optuna 超参数搜索框架 |
 | `gnn_pretrain_onqm9.py` | QM9 数据集预训练脚本 |
-| `finetune_gnn.py` | QAC 数据集微调脚本 |
-| `qac_gap_predictor.py` | Gap 预测应用脚本 |
-| `pretrain_gnn.py` | (已废弃) 旧版预训练脚本 |
+| `gnn_finetune_onqac.py` | QAC 统一微调脚本（基础、冻结和增强策略） |
+| `gnn_finetune_onqac_enhanced.py` | 旧命令兼容入口，转发到统一脚本 |
+| `prediction.py` | Gap 批量预测脚本 |
 
 ## 超参数搜索 (optuna_gnn_framework.py)
 
@@ -36,9 +36,10 @@ python scripts/models/gnn_pretrain_onqm9.py
 
 | 参数 | 范围 | 说明 |
 | ---- | ---- | ---- |
-| `hidden_channels` | [32, 64, 128, 256] | 隐藏层维度 |
+| `gat_layer*_multiplier` | [1, 8] | 每层维度为 16 的整数倍 |
+| `mlp_layer*_multiplier` | [1, 8] | 每层维度为 16 的整数倍 |
 | `num_heads` | [2, 4, 8] | GAT 注意力头数 |
-| `num_gat_layers` | [1, 4] | GAT 层数 |
+| `num_gat_layers` | [1, 3] | GAT 层数 |
 | `num_mlp_layers` | [2, 5] | MLP 层数 |
 | `dropout` | [0.1, 0.5] | Dropout 概率 |
 | `lr` | [1e-4, 1e-2] | 学习率 (对数尺度) |
@@ -47,18 +48,26 @@ python scripts/models/gnn_pretrain_onqm9.py
 ### 搜索策略
 
 - 数据集划分：70% 训练 / 15% 验证 / 15% 测试
+- 数据要求：metadata 与图数量一致，canonical SMILES 唯一
 - 优化目标：验证集 MAE
-- 每个 trial：最多 300 次迭代
-- 早停耐心值：50
+- 每个 trial：最多 200 次迭代，早停耐心值 30
+- 搜索早停：连续 30 个完成 trial 未改善；剪枝 trial 不参与计数
+- trial 与最佳配置复训分别重置随机种子和 DataLoader 生成器
 - 采样器：TPE (Tree-structured Parzen Estimator)
 - 剪枝器：Median Pruner
+- 模型：显式使用键级 `edge_attr`
 
 ### 搜索输出文件
 
 | 文件 | 说明 |
 | ---- | ---- |
-| `models/optuna_best_config.json` | 最佳超参数配置 (JSON) |
-| `models/optuna_search_report.md` | 搜索报告 (Markdown) |
+| `models/params/optuna_best_config.json` | 最佳超参数配置 (JSON) |
+| `models/params/optuna_search_report.md` | 搜索报告 (Markdown) |
+| `models/params/optuna_qm9_study.db` | 可恢复的 study 和完整 trial 状态 |
+| `models/params/optuna_trials.csv` | trial 参数、状态和指标审计表 |
+| `models/log/optuna_search_*.log` | epoch 训练日志 |
+
+重新运行时，只有数据 SHA-256、搜索空间版本、特征维度和训练配置均一致才会继续已有 study；否则脚本会拒绝混用结果。
 
 ## 预训练 (gnn_pretrain_onqm9.py)
 
@@ -67,7 +76,7 @@ python scripts/models/gnn_pretrain_onqm9.py
 - 读取 `optuna_best_config.json` 中的网络结构
 - 数据集划分与搜索阶段一致（相同随机种子）
 - 最大迭代次数：1000
-- 早停耐心值：100
+- 早停耐心值：50
 - 学习率调度：ReduceLROnPlateau
 
 ### 预训练输出文件
@@ -75,13 +84,38 @@ python scripts/models/gnn_pretrain_onqm9.py
 | 文件 | 说明 |
 | ---- | ---- |
 | `models/qm9_pretrained.pt` | 预训练模型权重 |
-| `models/qm9_pretrain_loss_curve.png` | 损失曲线图 |
-| `models/qm9_pretrain_scatter.png` | 预测散点图 |
+| `models/figures/qm9_pretrain_loss_curve.png` | 损失曲线图 |
+| `models/figures/qm9_pretrain_scatter.png` | 预测散点图 |
+
+## QAC 微调 (gnn_finetune_onqac.py)
+
+冻结策略和数据增强可以独立组合：
+
+| 策略 | 可训练层 | 无增强预设 | 双增强预设 |
+| ---- | -------- | ---------- | ---------- |
+| A | 全部 GAT 与 MLP | `baseline` | `all_trainable_augmented` |
+| B | 仅 MLP 回归头 | `head_only` | `head_only_augmented` |
+| C | 最后一层 GAT 与 MLP 回归头 | `last_gat_plus_head` | `last_gat_plus_head_augmented` |
+
+默认使用 `last_gat_plus_head_augmented`，与合并前增强版一致。原基础版对应：
+
+```bash
+python scripts/models/gnn_finetune_onqac.py --preset baseline
+```
+
+可以独立覆盖增强强度，例如只启用坐标噪声：
+
+```bash
+python scripts/models/gnn_finetune_onqac.py \
+  --preset last_gat_plus_head \
+  --coord-noise-std 0.01 \
+  --node-mask-ratio 0
+```
 
 ## 依赖关系
 
 ```text
-input_graph_preparation.py
+dataset_qm9_workflow.py
         ↓
 optuna_gnn_framework.py
         ↓
@@ -94,4 +128,5 @@ finetune_gnn.py
 
 1. 运行前请确保已生成 `data/qm9_prepared.joblib` 数据集
 2. Optuna 搜索可能需要较长时间，建议使用 GPU
-3. 所有脚本使用固定随机种子 (42) 以确保可复现性
+3. 超参数搜索要求 SMILES 唯一；重复身份会在训练前直接报错
+4. SQLite study 可以恢复计算，但正式结果仍应记录软件版本和数据 SHA-256

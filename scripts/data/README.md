@@ -27,4 +27,6 @@ python scripts/data/merge_qac_results.py
 
 - Uses SMILES as the primary key for matching
 - Performs left join to preserve all rows from the base dataset
-- Appends `gap` and `predicted_gap` columns at the end
+- Enforces one-to-one unique SMILES keys
+- Appends DFT gap, prediction, current model descriptors and conformer status
+- Writes a separate report for base candidates without prediction rows

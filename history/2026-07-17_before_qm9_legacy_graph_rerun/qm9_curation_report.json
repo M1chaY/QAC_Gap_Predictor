@@ -1,0 +1,39 @@
+{
+  "policy": {
+    "exclude_fluorine": true,
+    "retain_legacy_no_stereo_scope": true,
+    "require_formula_preservation": true,
+    "require_neutral_canonical_structure": true,
+    "exclude_complete_duplicate_groups": true
+  },
+  "stage_counts": {
+    "source_samples": 130831,
+    "after_element_filter": 128908,
+    "after_smiles_parse": 127140,
+    "after_legacy_stereo_filter": 30937,
+    "after_formula_check": 27509,
+    "after_charge_check": 27298
+  },
+  "duplicate_canonical_smiles_groups": 91,
+  "duplicate_canonical_smiles_rows": 187,
+  "final_curated_samples": 27111,
+  "rejected_samples": 103720,
+  "rejection_counts": {
+    "outside_legacy_no_stereo_scope": 96203,
+    "formula_changed": 3428,
+    "contains_fluorine": 1923,
+    "smiles_parse_failed": 1768,
+    "charge_changed": 211,
+    "duplicate_canonical_smiles_group": 187
+  },
+  "graph_generation": {
+    "requested_samples": 27111,
+    "generated_graphs": 27076,
+    "failed_graphs": 35
+  },
+  "outputs": {
+    "curated_csv": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9.csv",
+    "rejected_csv": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9_rejected.csv",
+    "prepared_joblib": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9_prepared.joblib"
+  }
+}

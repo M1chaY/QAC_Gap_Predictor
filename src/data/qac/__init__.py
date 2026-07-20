@@ -9,10 +9,9 @@ from src.data.qac.alkyl_groups import generate_alkyl_groups
 from src.data.qac.molecule_validator import validate_qac_molecule, get_canonical_smiles
 from src.data.qac.pubchem_query import (
     validate_pubchem_compound,
-    add_halide_to_smiles,
-    get_cas_number,
     PUBCHEM_AVAILABLE,
 )
+from src.data.qac.cas_query import add_halide_to_smiles, get_cas_number
 from src.data.qac.generator import QACGenerator
 from src.data.qac.cleaner import clean_qac_dataset
 from src.data.qac.statistics import get_statistics, print_statistics, save_compounds_to_csv

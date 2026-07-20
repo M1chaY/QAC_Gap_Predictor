@@ -1,9 +1,4 @@
-"""
-增强版微调工具（仅用于 enhanced 版本）。
-
-本模块承载 gnn_finetune_onqac_enhanced.py 的通用辅助函数，
-避免脚本文件过长，且不影响原有标准版本流程。
-"""
+"""统一 QAC 微调脚本使用的保存、评估和历史聚合工具。"""
 
 from pathlib import Path
 from typing import Callable
@@ -155,5 +150,7 @@ def save_finetune_outputs(
         test_mae=test_mae,
         test_r2=test_r2,
         test_rmse=test_rmse,
+        train_indices=np.asarray(finetune_info.get("train_indices", []), dtype=int),
+        test_indices=np.asarray(finetune_info.get("test_indices", []), dtype=int),
     )
     print(f"Training history saved: {history_path}")

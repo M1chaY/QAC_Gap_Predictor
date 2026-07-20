@@ -1,0 +1,74 @@
+{
+  "search_info": {
+    "n_trials": 200,
+    "requested_total_trials": 200,
+    "num_epochs_per_trial": 200,
+    "patience": 30,
+    "search_patience_completed_trials": 30,
+    "batch_size": 64,
+    "random_seed": 42,
+    "base_unit": 16,
+    "multiplier_range": [
+      1,
+      8
+    ],
+    "dataset_path": "E:\\Github\\QAC_Gap_Predictor\\data\\qm9_prepared.joblib",
+    "dataset_sha256": "29aea99fabc21e9769a51ab918b11447f5a3847a665e1a8677403c9b43ba643c",
+    "search_space_version": "edge_aware_gat_v1",
+    "edge_features_used": true,
+    "study_name": "qm9_edge_aware_gnn_search",
+    "storage_path": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\optuna_qm9_study.db",
+    "python_version": "3.11.15",
+    "optuna_version": "4.9.0",
+    "torch_version": "2.11.0+cu128",
+    "torch_geometric_version": "2.7.0",
+    "cuda_version": "12.8",
+    "started_at": "2026-07-17T00:44:59.497941",
+    "timestamp": "2026-07-17T00:44:59.497941"
+  },
+  "dataset_info": {
+    "total_samples": 27076,
+    "train_samples": 18953,
+    "val_samples": 4061,
+    "test_samples": 4062,
+    "num_node_features": 9,
+    "num_edge_features": 1,
+    "num_global_features": 3,
+    "unique_molecular_identities": true,
+    "dataset_sha256": "29aea99fabc21e9769a51ab918b11447f5a3847a665e1a8677403c9b43ba643c"
+  },
+  "best_params": {
+    "gat_dims": [
+      32,
+      112,
+      96
+    ],
+    "mlp_dims": [
+      128,
+      128,
+      112,
+      128,
+      16
+    ],
+    "num_heads": 8,
+    "dropout": 0.1,
+    "lr": 0.005302917641667951,
+    "weight_decay": 3.969161456536196e-06
+  },
+  "best_performance": {
+    "search_best_val_mae": 0.14162613451480865,
+    "val_mae": null,
+    "test_r2": null,
+    "test_mae": null,
+    "test_rmse": null,
+    "note": "Intermediate result - test evaluation pending"
+  },
+  "study_statistics": {
+    "n_total_trials": 114,
+    "n_completed_trials": 54,
+    "n_pruned_trials": 60,
+    "n_failed_trials": 0,
+    "best_trial_number": 114,
+    "model_parameters": null
+  }
+}

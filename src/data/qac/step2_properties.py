@@ -1,83 +1,143 @@
-"""
-PubChem属性查询
+"""Step 2：按已验证CID查询PubChem属性，支持断点续查。"""
 
-Step 2: 为有效CID的化合物获取额外属性（分子量、IUPAC名等）。
-"""
+from __future__ import annotations
 
+import time
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 import pandas as pd
 from tqdm import tqdm
 
-from src.data.qac.pubchem_query import validate_pubchem_compound, PUBCHEM_AVAILABLE
+from src.data.qac.pubchem_query import (
+    PROPERTY_COLUMNS,
+    fetch_pubchem_properties_by_cid,
+)
+from src.io.integrity import save_checksum
 
 
-def _save_with_checksum(df: pd.DataFrame, filepath: str, metadata: dict) -> str:
-    """保存DataFrame并生成校验和"""
-    from src.io.integrity import save_checksum
-    df.to_csv(filepath, index=False)
-    save_checksum(filepath, metadata)
-    return filepath
+REQUEST_DELAY = 0.5
+STATUS_COLUMNS = [
+    "property_status",
+    "property_error",
+    "property_http_status",
+    "property_attempts",
+    "property_checked_at",
+]
+OUTPUT_COLUMNS = list(PROPERTY_COLUMNS.values()) + STATUS_COLUMNS
+
+
+def _save_progress(df: pd.DataFrame, output_csv: str) -> None:
+    complete = int((df["property_status"] == "COMPLETE").sum())
+    output_path = Path(output_csv)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(output_path, index=False)
+    save_checksum(
+        str(output_path),
+        {
+            "step": "properties_added",
+            "total_compounds": len(df),
+            "valid_cid_count": int(
+                (pd.to_numeric(df["cid"], errors="coerce").fillna(0) > 0).sum()
+            ),
+            "complete_property_count": complete,
+            "failed_property_count": len(df) - complete,
+            "complete": complete == len(df),
+        },
+    )
+
+
+def _resume_frame(input_df: pd.DataFrame, output_csv: str, resume: bool) -> pd.DataFrame:
+    df = input_df.copy().reset_index(drop=True)
+    for column in OUTPUT_COLUMNS:
+        if column not in df.columns:
+            df[column] = None
+
+    output_path = Path(output_csv)
+    if resume and output_path.exists():
+        previous = pd.read_csv(output_path)
+        if "SMILES" not in previous or previous["SMILES"].duplicated().any():
+            raise ValueError("Existing property output has invalid SMILES keys.")
+        if set(previous["SMILES"]) != set(df["SMILES"]):
+            raise ValueError("Existing property output uses a different SMILES set.")
+        previous = previous.set_index("SMILES")
+        for column in OUTPUT_COLUMNS:
+            if column in previous:
+                df[column] = df["SMILES"].map(previous[column])
+    df["property_status"] = (
+        df["property_status"].fillna("").astype(str).str.upper()
+    )
+    return df
 
 
 def step2_add_properties(
     input_csv: str,
     output_csv: Optional[str] = None,
-    verbose: bool = True
+    verbose: bool = True,
+    *,
+    resume: bool = True,
+    checkpoint_every: int = 25,
+    request_delay: float = REQUEST_DELAY,
+    require_complete: bool = True,
+    query_fn: Callable[..., dict] = fetch_pubchem_properties_by_cid,
 ) -> str:
-    """
-    Step 2: 为有CID的化合物获取额外属性。
-    
-    Args:
-        input_csv: 输入CSV路径（需包含cid列）
-        output_csv: 输出CSV路径，默认为 input_csv_with_props.csv
-        verbose: 是否打印进度
-        
-    Returns:
-        str: 输出文件路径
-    """
-    if not PUBCHEM_AVAILABLE:
-        raise ImportError("pubchempy not installed")
-    
+    """直接按CID查询属性；查询失败会保存并在下次运行时重试。"""
     input_path = Path(input_csv)
     if output_csv is None:
-        stem = input_path.stem.replace("_with_cid", "")
-        output_csv = str(input_path.with_name(stem + "_with_props.csv"))
-    
+        stem = input_path.stem.replace("_with_cid_cleaned", "")
+        output_csv = str(input_path.with_name(stem + "_with_cid_with_props.csv"))
+    if checkpoint_every <= 0:
+        raise ValueError("checkpoint_every must be positive.")
+
+    input_df = pd.read_csv(input_path)
+    required = {"SMILES", "cid"}
+    missing = sorted(required - set(input_df.columns))
+    if missing:
+        raise ValueError(f"Property input is missing required columns: {missing}")
+    cid = pd.to_numeric(input_df["cid"], errors="coerce")
+    if cid.isna().any() or (cid <= 0).any():
+        raise ValueError("Property input must contain only positive validated CIDs.")
+    if input_df["SMILES"].isna().any() or input_df["SMILES"].duplicated().any():
+        raise ValueError("Property input SMILES must be non-empty and unique.")
+
+    df = _resume_frame(input_df, output_csv, resume)
+    pending = df.index[df["property_status"] != "COMPLETE"].tolist()
     if verbose:
-        print(f"\n[Step 2] Fetching additional properties...")
-        print(f"  Input: {input_csv}")
-    
-    df = pd.read_csv(input_csv)
-    
-    if 'cid' not in df.columns:
-        raise ValueError("Input CSV must contain 'cid' column. Run Step 1 first.")
-    
-    # Filter out rows with NaN or zero CID (invalid compounds)
-    df_with_cid = df[(df['cid'].notna()) & (df['cid'] != 0)]
-    
+        print("\n[Step 2] Fetching properties by validated CID")
+        print(f"  Input rows: {len(df)}; pending/retry rows: {len(pending)}")
+
+    since_save = 0
+    try:
+        for position, idx in enumerate(
+            tqdm(pending, desc="Properties"), start=1
+        ):
+            try:
+                result = query_fn(int(df.at[idx, "cid"]))
+            except Exception as error:
+                result = {
+                    "property_status": "QUERY_ERROR",
+                    "property_error": f"Unhandled property exception: {error}",
+                }
+            for column in OUTPUT_COLUMNS:
+                df.at[idx, column] = result.get(column)
+            since_save += 1
+            if since_save >= checkpoint_every:
+                _save_progress(df, output_csv)
+                since_save = 0
+            if request_delay > 0 and position < len(pending):
+                time.sleep(request_delay)
+    except KeyboardInterrupt:
+        _save_progress(df, output_csv)
+        raise
+
+    _save_progress(df, output_csv)
+    incomplete = int((df["property_status"] != "COMPLETE").sum())
     if verbose:
-        print(f"  Processing {len(df_with_cid)} compounds with valid CID...")
-    
-    for idx, row in tqdm(df_with_cid.iterrows(), total=len(df_with_cid), desc="Properties"):
-        result = validate_pubchem_compound(
-            row['SMILES'], verbose=False, get_properties=True
+        print(f"  Complete properties: {len(df) - incomplete}/{len(df)}")
+        print(f"  Saved: {output_csv}")
+    if require_complete and incomplete:
+        raise RuntimeError(
+            f"Property query has {incomplete} incomplete rows. "
+            "Rerun the same command to resume them."
         )
-        if result:
-            for key, value in result.items():
-                if key != 'cid':
-                    df.at[idx, key] = value
-    
-    metadata = {
-        "step": "properties_added",
-        "total_compounds": len(df),
-        "valid_cid_count": int(df['cid'].notna().sum()),
-        "has_properties": True
-    }
-    _save_with_checksum(df, output_csv, metadata)
-    
-    if verbose:
-        print(f"  [OK] Saved to: {output_csv}")
-    
     return output_csv

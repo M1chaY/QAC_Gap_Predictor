@@ -10,10 +10,10 @@
 | `alkyl_groups.py` | 烷基基团生成 |
 | `generator.py` | 化合物生成器类 |
 | `molecule_validator.py` | 分子结构验证 |
-| `pubchem_query.py` | PubChem查询功能 |
-| `step1_cid.py` | Step 1: CID验证 |
-| `step2_properties.py` | Step 2: 属性查询 |
-| `step3_halide_cas.py` | Step 3: 卤化盐CAS查询 |
+| `pubchem_query.py` | 带状态、重试和错误区分的PubChem查询 |
+| `step1_cid.py` | Step 1: 可恢复CID验证 |
+| `step2_properties.py` | Step 2: 按已验证CID查询属性 |
+| `step3_halide_cas.py` | Step 3: 可恢复卤化盐CAS查询与校验位过滤 |
 | `pubchem_pipeline.py` | 完整验证流水线 |
 | `statistics.py` | 统计信息和CSV保存 |
 | `cleaner.py` | 数据集清洗 |
@@ -46,10 +46,12 @@ run_full_validation_pipeline("data/qac/output.csv", verbose=True)
 ### 分步验证
 
 ```python
-from src import step1_validate_cid, step2_add_properties, step3_query_halide_cas
+from src import clean_qac_dataset, step1_validate_cid
+from src import step2_add_properties, step3_query_halide_cas
 
 # 每步独立运行，支持断点续传
 step1_validate_cid("input.csv", "output_with_cid.csv")
-step2_add_properties("output_with_cid.csv", "output_with_props.csv")
-step3_query_halide_cas("output_with_props.csv", "output_with_cas.csv")
+cleaned = clean_qac_dataset("output_with_cid.csv")
+step2_add_properties(cleaned, "output_with_cid_with_props.csv")
+step3_query_halide_cas("output_with_cid_with_props.csv", "output_with_cid_with_cas.csv")
 ```

@@ -1,22 +1,250 @@
-"""
-PubChem查询工具
+"""PubChem PUG REST 查询工具。
 
-提供PubChem数据库查询功能，使用REST API带超时控制。
+网络错误与“数据库中不存在”必须严格区分。所有底层查询都返回结构化状态，
+调用方可以安全地重试和断点续查，避免把临时超时清洗成负样本。
 """
 
+from __future__ import annotations
+
+import time
 import urllib.parse
+from datetime import datetime, timezone
+from typing import Callable, Optional
+
 import requests
+from rdkit import Chem
 
-try:
-    import pubchempy as pcp
-    PUBCHEM_AVAILABLE = True
-except ImportError:
-    PUBCHEM_AVAILABLE = False
 
-# 默认超时时间（秒）
+PUBCHEM_AVAILABLE = True  # 当前实现直接使用 REST API，不依赖 pubchempy。
 DEFAULT_TIMEOUT = 30
-# PubChem REST API 基础URL
+DEFAULT_MAX_RETRIES = 3
+DEFAULT_BACKOFF_SECONDS = 1.0
 PUBCHEM_BASE_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
+RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+
+STATUS_FOUND = "FOUND"
+STATUS_NOT_FOUND = "NOT_FOUND"
+STATUS_INVALID_INPUT = "INVALID_INPUT"
+STATUS_QUERY_ERROR = "QUERY_ERROR"
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def request_pubchem_json(
+    url: str,
+    *,
+    timeout: int = DEFAULT_TIMEOUT,
+    max_retries: int = DEFAULT_MAX_RETRIES,
+    backoff_seconds: float = DEFAULT_BACKOFF_SECONDS,
+    session=None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict:
+    """请求PubChem JSON，并返回可区分的成功/不存在/错误状态。"""
+    client = session or requests
+    last_error = ""
+    last_http_status: Optional[int] = None
+    last_attempt = 0
+
+    for attempt in range(1, max_retries + 1):
+        last_attempt = attempt
+        try:
+            response = client.get(url, timeout=timeout)
+            last_http_status = int(response.status_code)
+
+            if response.status_code == 200:
+                try:
+                    return {
+                        "status": "OK",
+                        "data": response.json(),
+                        "error": "",
+                        "http_status": 200,
+                        "attempts": attempt,
+                    }
+                except ValueError as error:
+                    last_error = f"Invalid JSON response: {error}"
+            elif response.status_code == 404:
+                return {
+                    "status": STATUS_NOT_FOUND,
+                    "data": None,
+                    "error": "",
+                    "http_status": 404,
+                    "attempts": attempt,
+                }
+            else:
+                last_error = f"HTTP {response.status_code}"
+
+            if response.status_code not in RETRYABLE_HTTP_CODES:
+                break
+
+            retry_after = response.headers.get("Retry-After")
+            delay = (
+                float(retry_after)
+                if retry_after and retry_after.replace(".", "", 1).isdigit()
+                else backoff_seconds * (2 ** (attempt - 1))
+            )
+            if attempt < max_retries:
+                sleep_fn(delay)
+
+        except requests.exceptions.Timeout as error:
+            last_error = f"Timeout: {error}"
+            if attempt < max_retries:
+                sleep_fn(backoff_seconds * (2 ** (attempt - 1)))
+        except requests.exceptions.RequestException as error:
+            last_error = f"Request error: {error}"
+            if attempt < max_retries:
+                sleep_fn(backoff_seconds * (2 ** (attempt - 1)))
+        except Exception as error:  # 保留错误信息，不能伪装成NOT_FOUND。
+            last_error = f"Unexpected error: {error}"
+            break
+
+    return {
+        "status": STATUS_QUERY_ERROR,
+        "data": None,
+        "error": last_error or "Unknown PubChem query error",
+        "http_status": last_http_status,
+        "attempts": last_attempt,
+    }
+
+
+def query_pubchem_cid(
+    smiles: str,
+    *,
+    timeout: int = DEFAULT_TIMEOUT,
+    max_retries: int = DEFAULT_MAX_RETRIES,
+    backoff_seconds: float = DEFAULT_BACKOFF_SECONDS,
+    session=None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict:
+    """按SMILES查询CID；CID=0被明确解释为NOT_FOUND。"""
+    if not isinstance(smiles, str) or not smiles.strip():
+        return {
+            "cid": None,
+            "pubchem_status": STATUS_INVALID_INPUT,
+            "pubchem_error": "SMILES is empty",
+            "pubchem_http_status": None,
+            "pubchem_attempts": 0,
+            "pubchem_checked_at": _now_iso(),
+        }
+    if Chem.MolFromSmiles(smiles) is None:
+        return {
+            "cid": None,
+            "pubchem_status": STATUS_INVALID_INPUT,
+            "pubchem_error": "RDKit cannot parse SMILES",
+            "pubchem_http_status": None,
+            "pubchem_attempts": 0,
+            "pubchem_checked_at": _now_iso(),
+        }
+
+    encoded_smiles = urllib.parse.quote(smiles, safe="")
+    url = f"{PUBCHEM_BASE_URL}/compound/smiles/{encoded_smiles}/cids/JSON"
+    response = request_pubchem_json(
+        url,
+        timeout=timeout,
+        max_retries=max_retries,
+        backoff_seconds=backoff_seconds,
+        session=session,
+        sleep_fn=sleep_fn,
+    )
+
+    result = {
+        "cid": None,
+        "pubchem_status": response["status"],
+        "pubchem_error": response["error"],
+        "pubchem_http_status": response["http_status"],
+        "pubchem_attempts": response["attempts"],
+        "pubchem_checked_at": _now_iso(),
+    }
+    if response["status"] != "OK":
+        return result
+
+    cids = response["data"].get("IdentifierList", {}).get("CID", [])
+    positive_cids = [int(cid) for cid in cids if int(cid) > 0]
+    if not positive_cids:
+        result["pubchem_status"] = STATUS_NOT_FOUND
+        return result
+
+    result["cid"] = positive_cids[0]
+    result["pubchem_status"] = STATUS_FOUND
+    return result
+
+
+PROPERTY_COLUMNS = {
+    "IUPACName": "iupac_name",
+    "MolecularWeight": "molecular_weight",
+    "MolecularFormula": "molecular_formula",
+    "Complexity": "complexity",
+    "RotatableBondCount": "rotatable_bond_count",
+    "HeavyAtomCount": "heavy_atom_count",
+    "XLogP": "xlogp",
+}
+
+
+def fetch_pubchem_properties_by_cid(
+    cid: int,
+    *,
+    timeout: int = DEFAULT_TIMEOUT,
+    max_retries: int = DEFAULT_MAX_RETRIES,
+    backoff_seconds: float = DEFAULT_BACKOFF_SECONDS,
+    session=None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict:
+    """直接按已验证CID获取属性，避免再次通过SMILES解析CID。"""
+    empty_properties = {column: None for column in PROPERTY_COLUMNS.values()}
+    try:
+        cid = int(cid)
+    except (TypeError, ValueError):
+        return {
+            **empty_properties,
+            "property_status": STATUS_INVALID_INPUT,
+            "property_error": f"Invalid CID: {cid}",
+            "property_http_status": None,
+            "property_attempts": 0,
+            "property_checked_at": _now_iso(),
+        }
+    if cid <= 0:
+        return {
+            **empty_properties,
+            "property_status": STATUS_INVALID_INPUT,
+            "property_error": f"CID must be positive: {cid}",
+            "property_http_status": None,
+            "property_attempts": 0,
+            "property_checked_at": _now_iso(),
+        }
+
+    props = ",".join(PROPERTY_COLUMNS)
+    url = f"{PUBCHEM_BASE_URL}/compound/cid/{cid}/property/{props}/JSON"
+    response = request_pubchem_json(
+        url,
+        timeout=timeout,
+        max_retries=max_retries,
+        backoff_seconds=backoff_seconds,
+        session=session,
+        sleep_fn=sleep_fn,
+    )
+    result = {
+        **empty_properties,
+        "property_status": response["status"],
+        "property_error": response["error"],
+        "property_http_status": response["http_status"],
+        "property_attempts": response["attempts"],
+        "property_checked_at": _now_iso(),
+    }
+    if response["status"] != "OK":
+        return result
+
+    properties = response["data"].get("PropertyTable", {}).get("Properties", [])
+    if not properties:
+        result["property_status"] = STATUS_QUERY_ERROR
+        result["property_error"] = "PubChem response contains no property row"
+        return result
+
+    row = properties[0]
+    for source_name, output_name in PROPERTY_COLUMNS.items():
+        result[output_name] = row.get(source_name)
+    result["property_status"] = "COMPLETE"
+    return result
 
 
 def validate_pubchem_compound(
@@ -25,106 +253,28 @@ def validate_pubchem_compound(
     idx: int = None,
     total: int = None,
     get_properties: bool = False,
-    timeout: int = DEFAULT_TIMEOUT
-) -> dict:
-    """
-    验证化合物是否在PubChem中存在（使用REST API带超时）。
-    
-    Args:
-        smiles: SMILES字符串
-        verbose: 是否打印查询进度
-        idx: 当前序号
-        total: 总数
-        get_properties: 是否获取额外属性
-        timeout: 查询超时时间（秒）
-        
-    Returns:
-        dict: 包含CID等信息，未找到返回None
-    """
-    prefix = f"[{idx}/{total}] " if (idx and total) else ""
-    
-    try:
+    timeout: int = DEFAULT_TIMEOUT,
+) -> Optional[dict]:
+    """兼容旧调用：仅FOUND时返回信息，否则返回None。"""
+    prefix = f"[{idx}/{total}] " if idx is not None and total is not None else ""
+    cid_result = query_pubchem_cid(smiles, timeout=timeout)
+    if cid_result["pubchem_status"] != STATUS_FOUND:
         if verbose:
-            print(f"{prefix}Searching PubChem: {smiles}", flush=True)
-        
-        # 使用REST API查询CID（带超时）
-        encoded_smiles = urllib.parse.quote(smiles, safe='')
-        url = f"{PUBCHEM_BASE_URL}/compound/smiles/{encoded_smiles}/cids/JSON"
-        
-        response = requests.get(url, timeout=timeout)
-        
-        if response.status_code == 404:
-            if verbose:
-                print(f"{prefix}Not found", flush=True)
-            return None
-        
-        # 检查错误响应
-        if response.status_code != 200:
-            if verbose:
-                print(f"{prefix}HTTP Error: {response.status_code}", flush=True)
-            return None
-        
-        data = response.json()
-        if 'IdentifierList' not in data or not data['IdentifierList'].get('CID'):
-            if verbose:
-                print(f"{prefix}Not found", flush=True)
-            return None
-        
-        cid = data['IdentifierList']['CID'][0]
-        
-        # 获取基本属性
-        info = {'cid': cid}
-        
-        if get_properties:
-            info = _fetch_properties(cid, info, verbose, prefix, timeout)
-        
-        if verbose:
-            print(f"{prefix}Found: CID={cid}", flush=True)
-        return info
-        
-    except requests.exceptions.Timeout:
-        if verbose:
-            print(f"{prefix}Timeout after {timeout}s", flush=True)
-        return None
-    except requests.exceptions.RequestException as e:
-        if verbose:
-            print(f"{prefix}Request error: {e}", flush=True)
-        return None
-    except Exception as e:
-        if verbose:
-            print(f"{prefix}Error: {e}", flush=True)
+            print(f"{prefix}{cid_result['pubchem_status']}: {smiles}")
         return None
 
-
-def _fetch_properties(
-    cid: int, info: dict, verbose: bool, prefix: str, timeout: int
-) -> dict:
-    """使用REST API获取额外属性（带超时）。"""
-    try:
-        props = "IUPACName,MolecularWeight,MolecularFormula,Complexity"
-        props += ",RotatableBondCount,HeavyAtomCount,XLogP"
-        url = f"{PUBCHEM_BASE_URL}/compound/cid/{cid}/property/{props}/JSON"
-        
-        response = requests.get(url, timeout=timeout)
-        if response.status_code == 200:
-            data = response.json()
-            if 'PropertyTable' in data and data['PropertyTable'].get('Properties'):
-                prop_data = data['PropertyTable']['Properties'][0]
-                info.update({
-                    'iupac_name': prop_data.get('IUPACName'),
-                    'molecular_weight': prop_data.get('MolecularWeight'),
-                    'molecular_formula': prop_data.get('MolecularFormula'),
-                    'complexity': prop_data.get('Complexity'),
-                    'rotatable_bond_count': prop_data.get('RotatableBondCount'),
-                    'heavy_atom_count': prop_data.get('HeavyAtomCount'),
-                    'xlogp': prop_data.get('XLogP'),
-                })
-    except Exception as e:
-        if verbose:
-            print(f"{prefix}Warning: Could not fetch properties: {e}", flush=True)
+    info = {"cid": cid_result["cid"]}
+    if get_properties:
+        properties = fetch_pubchem_properties_by_cid(
+            cid_result["cid"], timeout=timeout
+        )
+        info.update(
+            {
+                key: value
+                for key, value in properties.items()
+                if key in PROPERTY_COLUMNS.values()
+            }
+        )
+    if verbose:
+        print(f"{prefix}Found: CID={info['cid']}")
     return info
-
-
-# 从 cas_query 模块导入，保持向后兼容
-from src.data.qac.cas_query import add_halide_to_smiles, get_cas_number
-
