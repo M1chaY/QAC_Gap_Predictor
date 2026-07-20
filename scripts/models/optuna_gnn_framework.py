@@ -778,7 +778,7 @@ def main():
     # 运行超参数搜索
     results, logger = run_hyperparameter_search(
         dataset_path=dataset_path,
-        n_trials=200,
+        n_trials=500,
         num_epochs=200,
         patience=30,
         batch_size=64

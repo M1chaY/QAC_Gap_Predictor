@@ -1,11 +1,11 @@
-# Optuna GNN Hyperparameter Search Report (Intermediate - Test evaluation pending)
+# Optuna GNN Hyperparameter Search Report
 
 ## Search Information
 
 | Parameter | Value |
 |-----------|-------|
 | Requested Total Trials | 200 |
-| Executed Trials | 32 |
+| Executed Trials | 200 |
 | Epochs per Trial | 200 |
 | Early Stopping Patience | 30 |
 | Batch Size | 64 |
@@ -14,7 +14,7 @@
 | Edge Features Used | True |
 | Base Unit | 16 |
 | Multiplier Range | 1 - 8 |
-| Timestamp | 2026-07-17T19:49:16.420734 |
+| Timestamp | 2026-07-19T12:33:14.453536 |
 
 ## Dataset Information
 
@@ -36,19 +36,19 @@
 | Parameter | Value |
 |-----------|-------|
 | GAT Layers | 3 |
-| GAT Dimensions | 64 -> 128 -> 80 |
+| GAT Dimensions | 48 -> 128 -> 128 |
 | MLP Layers | 3 |
-| MLP Dimensions | 80 -> 16 -> 128 |
+| MLP Dimensions | 80 -> 16 -> 112 |
 | Attention Heads | 8 |
 | Dropout Rate | 0.1 |
-| Total Parameters | None |
+| Total Parameters | 49,617 |
 
 ### Training Hyperparameters
 
 | Parameter | Value |
 |-----------|-------|
-| Learning Rate | 0.002918 |
-| Weight Decay | 0.000050 |
+| Learning Rate | 0.003108 |
+| Weight Decay | 0.000014 |
 
 ## Performance
 
@@ -56,24 +56,24 @@
 
 | Metric | Value |
 |--------|-------|
-| Best Optuna objective MAE | 0.1514 |
-| Retrained-model validation MAE | Pending |
+| Best Optuna objective MAE | 0.1466 |
+| Retrained-model validation MAE | 0.1508 |
 
 ### Test Set (final evaluation)
 
 | Metric | Value |
 |--------|-------|
-| R2 | Pending |
-| MAE | Pending |
-| RMSE | Pending |
+| R2 | 0.9668 |
+| MAE | 0.1515 |
+| RMSE | 0.2106 |
 
 ## Study Statistics
 
 | Metric | Value |
 |--------|-------|
-| Total Trials | 32 |
-| Completed Trials | 19 |
-| Pruned Trials | 13 |
+| Total Trials | 200 |
+| Completed Trials | 64 |
+| Pruned Trials | 136 |
 | Failed Trials | 0 |
 
 ---

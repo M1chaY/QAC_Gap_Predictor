@@ -33,7 +33,7 @@ QAC 枚举与 PubChem 校验 ──> QAC 图数据 ────────┤
 | --- | --- |
 | `data/qm9/raw/` | PyG 下载的官方 QM9 原始文件 |
 | `data/qm9.csv` | 27,111 条通过化学身份检查的 QM9 样本 |
-| `data/qm9_prepared.joblib` | 27,076 个供 PyTorch Geometric 加载的 QM9 图 |
+| `data/qm9_prepared.joblib` | 28,790 个供 PyTorch Geometric 加载的 QM9 图 |
 | `data/qm9_curation_report.json` | 各筛选阶段、拒绝原因和构图结果计数 |
 | `data/qm9_rejected.csv` | 被排除 QM9 记录及逐条原因 |
 | `data/qac/qac_gap.xlsx`、`data/qac/dataset_qac_c20.csv` | 保留的原始 QAC 输入 |
@@ -43,7 +43,7 @@ QAC 枚举与 PubChem 校验 ──> QAC 图数据 ────────┤
 | `models/qac_c20_gap.csv` | QAC 批量预测输出 |
 | `models/params/optuna_best_config.json` | 已搜索到的最佳模型配置与 QM9 验证/测试结果 |
 
-当前保存的 Optuna 最佳配置使用 3 层 GAT（96/112/96 维）、8 个注意力头和 5 层 MLP；对应记录的 QM9 测试集 MAE 为 0.1828 eV、R² 为 0.9536。该配置、检查点和指标均为数据重构前的历史产物；本次只重建训练数据，没有重新调参、预训练或微调。
+当前 200-trial Optuna 最佳配置使用 3 层 GAT（48/128/128 维）、8 个注意力头和 3 层 MLP（80/16/112 维）。在最终 28,790 条 QM9 数据上重新预训练并回滚到最低验证 MAE 的 epoch 196 后，测试集 MAE 为 0.1430 eV、R² 为 0.9692。作为隔离 demo，最早基于 30,902 条数据搜索出的旧配置也在相同当前数据、划分和种子上重新训练；其测试集 MAE 为 0.1643 eV。完整对比见 `models/comparisons/qm9_pretrain_old_vs_new/comparison.md`。
 
 ## 环境安装
 
@@ -118,6 +118,15 @@ python scripts/models/plot_pretrain_results.py
 ```
 
 超参数搜索固定随机种子 42，按 70%/15%/15% 划分唯一 SMILES 的 QM9，并以验证集 MAE 为目标。每个 trial 与最佳配置复训使用隔离的随机状态；剪枝 trial 不参与搜索早停。搜索结果写入 `models/params/optuna_best_config.json`，完整 trial 分别保存在 `optuna_qm9_study.db` 和 `optuna_trials.csv`。报告将搜索阶段最佳 MAE 与最佳配置复训后的验证 MAE 分开记录；预训练检查点和训练历史分别写入 `models/qm9_pretrained.pt` 与 `models/params/qm9_pretrain_history.npz`。
+
+预训练会逐轮刷新 `qm9_pretrain_history.csv` 和
+`qm9_pretrain_progress.json`，并分别保存最后一轮与回滚到最低验证 MAE
+checkpoint 的 Train/Val/Test 指标。旧超参数复现实验与正式流程隔离：
+
+```bash
+python scripts/models/demo/legacy_optuna_pretrain.py
+python scripts/models/compare_qm9_pretrains.py
+```
 
 ### 4. 在 QAC 数据集上微调
 

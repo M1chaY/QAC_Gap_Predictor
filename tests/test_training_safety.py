@@ -13,6 +13,7 @@ from scripts.data.merge_qac_results import merge_datasets
 from scripts.dataset_preparation.dataset_qac_workflow import cleaned_path_for
 from scripts.models.gnn_pretrain_onqm9 import (
     build_split_indices,
+    validate_legacy_parameter_config,
     validate_pretrain_config,
 )
 from scripts.models.plot_pretrain_results import resolve_evaluation_indices
@@ -83,6 +84,22 @@ class TrainingSafetyTests(unittest.TestCase):
             bad_config["dataset_info"]["num_edge_features"] = 2
             with self.assertRaisesRegex(ValueError, "num_edge_features"):
                 validate_pretrain_config(bad_config, dataset_path, _DatasetInfo())
+
+    def test_legacy_parameters_check_features_without_claiming_dataset_match(self):
+        config = {
+            "dataset_info": {
+                "total_samples": 30902,
+                "num_node_features": 9,
+                "num_edge_features": 1,
+                "num_global_features": 3,
+            },
+            "best_params": {"gat_dims": [96, 112, 96]},
+        }
+        validate_legacy_parameter_config(config, _DatasetInfo())
+
+        config["dataset_info"]["num_edge_features"] = 2
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            validate_legacy_parameter_config(config, _DatasetInfo())
 
     def test_pretrain_split_matches_legacy_search_split(self):
         train, val, test = build_split_indices(20, seed=42)

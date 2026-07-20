@@ -24,7 +24,9 @@
     "torch_geometric_version": "2.7.0",
     "cuda_version": "12.8",
     "started_at": "2026-07-17T19:49:16.420734",
-    "timestamp": "2026-07-17T19:49:16.420734"
+    "timestamp": "2026-07-19T12:33:14.453536",
+    "completed_at": "2026-07-19T12:33:14.453536",
+    "executed_trials": 200
   },
   "dataset_info": {
     "total_samples": 28790,
@@ -39,34 +41,34 @@
   },
   "best_params": {
     "gat_dims": [
-      64,
+      48,
       128,
-      80
+      128
     ],
     "mlp_dims": [
       80,
       16,
-      128
+      112
     ],
     "num_heads": 8,
     "dropout": 0.1,
-    "lr": 0.002918478160206078,
-    "weight_decay": 4.9931865262868055e-05
+    "lr": 0.0031079033694069694,
+    "weight_decay": 1.4412619866456982e-05
   },
   "best_performance": {
-    "search_best_val_mae": 0.15143325924873352,
-    "val_mae": null,
-    "test_r2": null,
-    "test_mae": null,
-    "test_rmse": null,
-    "note": "Intermediate result - test evaluation pending"
+    "search_best_val_mae": 0.14660222828388214,
+    "val_mae": 0.15076619386672974,
+    "test_r2": 0.9668464064598083,
+    "test_mae": 0.15149575471878052,
+    "test_rmse": 0.21063631772994995
   },
   "study_statistics": {
-    "n_total_trials": 32,
-    "n_completed_trials": 19,
-    "n_pruned_trials": 13,
+    "n_total_trials": 200,
+    "n_completed_trials": 64,
+    "n_pruned_trials": 136,
     "n_failed_trials": 0,
-    "best_trial_number": 32,
-    "model_parameters": null
+    "best_trial_number": 96,
+    "model_parameters": 49617,
+    "trials_csv": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\optuna_trials.csv"
   }
 }

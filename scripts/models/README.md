@@ -26,6 +26,8 @@ python scripts/models/gnn_pretrain_onqm9.py
 | ---- | ---- |
 | `optuna_gnn_framework.py` | Optuna 超参数搜索框架 |
 | `gnn_pretrain_onqm9.py` | QM9 数据集预训练脚本 |
+| `demo/legacy_optuna_pretrain.py` | 隔离复现 30,902 数据旧搜索配置 |
+| `compare_qm9_pretrains.py` | 生成新旧预训练指标、表格和图表对比 |
 | `gnn_finetune_onqac.py` | QAC 统一微调脚本（基础、冻结和增强策略） |
 | `gnn_finetune_onqac_enhanced.py` | 旧命令兼容入口，转发到统一脚本 |
 | `prediction.py` | Gap 批量预测脚本 |
@@ -84,8 +86,32 @@ python scripts/models/gnn_pretrain_onqm9.py
 | 文件 | 说明 |
 | ---- | ---- |
 | `models/qm9_pretrained.pt` | 预训练模型权重 |
+| `models/params/qm9_pretrain_history.csv` | 每轮 Train/Val、学习率和耗时 |
+| `models/params/qm9_pretrain_metrics.json` | 最后一轮与回滚最佳 checkpoint 的 Train/Val/Test 指标 |
+| `models/params/qm9_pretrain_predictions.csv` | 最佳 checkpoint 的目标值、预测值和残差 |
+| `models/params/qm9_pretrain_progress.json` | 可实时查看的训练进度 |
 | `models/figures/qm9_pretrain_loss_curve.png` | 损失曲线图 |
 | `models/figures/qm9_pretrain_scatter.png` | 预测散点图 |
+
+正式模型始终保存验证集 MAE 最低 epoch 的权重。日志和指标会明确把
+`last_epoch` 与 `restored_best_checkpoint` 分开，测试集不参与 checkpoint
+选择。
+
+### 新旧 Optuna 配置对比
+
+最早基于 30,902 条 QM9 数据搜索的旧配置只通过 demo 入口运行，产物写入
+`models/demo/legacy_optuna_pretrain/`，不会覆盖正式模型。为了公平比较，
+旧配置和当前 200-trial 配置均在当前 28,790 条数据、相同 seed 42 和完全
+相同的 70%/15%/15% 索引上训练：
+
+```bash
+python scripts/models/demo/legacy_optuna_pretrain.py
+python scripts/models/gnn_pretrain_onqm9.py
+python scripts/models/compare_qm9_pretrains.py
+```
+
+对比报告、CSV 和图片保存到
+`models/comparisons/qm9_pretrain_old_vs_new/`。
 
 ## QAC 微调 (gnn_finetune_onqac.py)
 

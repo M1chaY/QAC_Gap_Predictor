@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "run_name": "current_optuna_200_trial_best",
+  "run_role": "official",
+  "completed_at": "2026-07-20T20:13:20.325040+08:00",
+  "epochs_completed": 246,
+  "best_epoch": 196,
+  "best_val_mae": 0.14207220077514648,
+  "termination_reason": "early_stopping",
+  "saved_checkpoint_state": "restored_best_validation_checkpoint",
+  "metrics_json": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\qm9_pretrain_metrics.json"
+}
