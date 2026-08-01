@@ -26,11 +26,10 @@ python scripts/models/gnn_pretrain_onqm9.py
 | ---- | ---- |
 | `optuna_gnn_framework.py` | Optuna 超参数搜索框架 |
 | `gnn_pretrain_onqm9.py` | QM9 数据集预训练脚本 |
-| `demo/legacy_optuna_pretrain.py` | 隔离复现 30,902 数据旧搜索配置 |
-| `compare_qm9_pretrains.py` | 生成新旧预训练指标、表格和图表对比 |
 | `gnn_finetune_onqac.py` | QAC 统一微调脚本（基础、冻结和增强策略） |
-| `gnn_finetune_onqac_enhanced.py` | 旧命令兼容入口，转发到统一脚本 |
 | `prediction.py` | Gap 批量预测脚本 |
+| `qac_finetune_stage3_reinit_head.py` | QAC Stage 3 五种子正式训练、门禁、Test和候选报告 |
+| `qac_stage3_utils.py` | Stage 3 固定Test身份与XLogP排名工具 |
 
 ## 超参数搜索 (optuna_gnn_framework.py)
 
@@ -97,21 +96,10 @@ python scripts/models/gnn_pretrain_onqm9.py
 `last_epoch` 与 `restored_best_checkpoint` 分开，测试集不参与 checkpoint
 选择。
 
-### 新旧 Optuna 配置对比
+### 派生比较归档
 
-最早基于 30,902 条 QM9 数据搜索的旧配置只通过 demo 入口运行，产物写入
-`models/demo/legacy_optuna_pretrain/`，不会覆盖正式模型。为了公平比较，
-旧配置和当前 200-trial 配置均在当前 28,790 条数据、相同 seed 42 和完全
-相同的 70%/15%/15% 索引上训练：
-
-```bash
-python scripts/models/demo/legacy_optuna_pretrain.py
-python scripts/models/gnn_pretrain_onqm9.py
-python scripts/models/compare_qm9_pretrains.py
-```
-
-对比报告、CSV 和图片保存到
-`models/comparisons/qm9_pretrain_old_vs_new/`。
+旧 Optuna 配置复现、新旧预训练模型比较以及其报告不属于当前可复现主链，已移至
+本地忽略归档。正式 QM9 获取、处理、搜索与预训练代码和数据仍保留在仓库中。
 
 ## QAC 微调 (gnn_finetune_onqac.py)
 
@@ -137,6 +125,22 @@ python scripts/models/gnn_finetune_onqac.py \
   --coord-noise-std 0.01 \
   --node-mask-ratio 0
 ```
+
+### Stage 3 固定 Test 与五种子候选稳定性
+
+正式入口为`qac_finetune_stage3_reinit_head.py`。它保留预训练 GAT 编码器、重置
+MLP 回归头并冻结全部 BatchNorm running statistics。它会先验证六项不可变输入、
+训练五个种子并严格审核 checkpoint；只有此后才允许一次固定 Test 评估和378个候选
+的 XLogP <= 5 排名稳定性分析。
+
+```bash
+python scripts/models/qac_finetune_stage3_reinit_head.py --preflight
+python scripts/models/qac_finetune_stage3_reinit_head.py
+```
+
+固定 Test 清单仍为`models/params/qac_fixed_test_24.csv`；完整协议和不可变哈希见
+`models/params/QAC_STAGE3_HANDOFF_20260802.md`。Stage 1/2 旧流程及其产物已归档至
+本地忽略目录，详见`docs/QAC_PRE_STAGE3_ARCHIVE_20260802.md`。
 
 ## 依赖关系
 

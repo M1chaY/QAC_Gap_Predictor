@@ -251,9 +251,19 @@ def train_epoch_with_augmentation(
     device,
     coord_noise_std: float,
     node_mask_ratio: float,
+    loss_name: str = "mae",
+    freeze_frozen_batchnorm_stats: bool = False,
 ) -> float:
     """训练一个epoch，训练阶段对输入图执行数据增强。"""
     model.train()
+    if freeze_frozen_batchnorm_stats:
+        # requires_grad=False alone does not stop BatchNorm running-stat updates.
+        # Keep only fully frozen BatchNorm modules in evaluation mode.
+        for module in model.modules():
+            if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
+                parameters = list(module.parameters(recurse=False))
+                if parameters and not any(parameter.requires_grad for parameter in parameters):
+                    module.eval()
     total_loss = 0.0
 
     for data in loader:
@@ -262,7 +272,23 @@ def train_epoch_with_augmentation(
 
         optimizer.zero_grad()
         out = model(data)
-        loss = F.l1_loss(out.reshape(-1), data.y.reshape(-1))
+        predictions = out.reshape(-1)
+        targets = data.y.reshape(-1)
+        if loss_name == "mae":
+            loss = F.l1_loss(predictions, targets)
+        elif loss_name == "mse":
+            loss = F.mse_loss(predictions, targets)
+        elif loss_name == "mae_mse":
+            loss = 0.5 * F.l1_loss(predictions, targets) + 0.5 * F.mse_loss(
+                predictions, targets
+            )
+        elif loss_name == "huber":
+            loss = F.huber_loss(predictions, targets, delta=0.5)
+        else:
+            raise ValueError(
+                f"Unsupported loss_name: {loss_name}. "
+                "Use mae, mse, mae_mse, or huber."
+            )
         loss.backward()
         optimizer.step()
 
@@ -459,6 +485,26 @@ def build_split_indices(
     return all_indices[:num_samples], all_indices[num_samples:]
 
 
+def build_fixed_split_indices(
+    total_size: int,
+    fixed_test_indices: list[int] | np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """以固定测试索引构建互斥且完整覆盖数据集的训练/测试划分。"""
+    test_indices = np.asarray(fixed_test_indices, dtype=int)
+    if test_indices.ndim != 1 or len(test_indices) == 0:
+        raise ValueError("fixed_test_indices must be a non-empty 1-D sequence")
+    if len(np.unique(test_indices)) != len(test_indices):
+        raise ValueError("fixed_test_indices contains duplicate indices")
+    if test_indices.min() < 0 or test_indices.max() >= total_size:
+        raise ValueError("fixed_test_indices contains out-of-range indices")
+    test_index_set = set(test_indices.tolist())
+    train_indices = np.asarray(
+        [index for index in range(total_size) if index not in test_index_set],
+        dtype=int,
+    )
+    return train_indices, test_indices
+
+
 def run_final_retrain_on_full_train(
     checkpoint: dict,
     train_data: list,
@@ -519,6 +565,8 @@ def finetune_on_qac(
     seed: int = 42,
     output_suffix: str | None = None,
     preset_name: str | None = None,
+    fixed_test_indices: list[int] | np.ndarray | None = None,
+    split_manifest_path: Path | None = None,
 ) -> bool:
     """
     使用QAC数据集执行统一微调流程。
@@ -543,6 +591,8 @@ def finetune_on_qac(
         seed: 随机种子
         output_suffix: 输出文件名后缀；为空时保持原有文件名
         preset_name: 可选的预设名称，仅用于保存实验溯源信息
+        fixed_test_indices: 可选的固定独立测试集索引；提供后不再用训练种子划分测试集
+        split_manifest_path: 固定测试集清单路径，仅用于保存实验溯源信息
         
     Returns:
         bool: 是否成功
@@ -586,23 +636,32 @@ def finetune_on_qac(
         print(f"  Edge features: {dataset.num_edge_features}")
         print(f"  Global features: {dataset.num_global_features}")
 
-        # 划分训练集和测试集
-        if num_samples > len(dataset):
-            print(f"Warning: requested {num_samples}, only {len(dataset)} available")
-            num_samples = len(dataset)
-
-        train_indices, test_indices = build_split_indices(
-            total_size=len(dataset),
-            num_samples=num_samples,
-            seed=seed,
-            legacy_split=legacy_split,
-        )
+        # 划分训练集和测试集。固定测试集模式下，训练种子不得改变测试身份。
+        if fixed_test_indices is not None:
+            train_indices, test_indices = build_fixed_split_indices(
+                total_size=len(dataset),
+                fixed_test_indices=fixed_test_indices,
+            )
+            num_samples = len(train_indices)
+            split_policy = "fixed_independent_test_manifest"
+        else:
+            if num_samples > len(dataset):
+                print(f"Warning: requested {num_samples}, only {len(dataset)} available")
+                num_samples = len(dataset)
+            train_indices, test_indices = build_split_indices(
+                total_size=len(dataset),
+                num_samples=num_samples,
+                seed=seed,
+                legacy_split=legacy_split,
+            )
+            split_policy = "seed_dependent_legacy" if legacy_split else "seed_dependent"
         train_data = [dataset[i] for i in train_indices]
         test_data = [dataset[i] for i in test_indices]
 
         print(f"\nData split:")
         print(f"  Train (for CV): {len(train_data)} samples")
         print(f"  Test: {len(test_data)} samples")
+        print(f"  Split policy: {split_policy}")
         print(f"\nDevice: {device}")
 
         print("\n" + "=" * 60)
@@ -761,6 +820,10 @@ def finetune_on_qac(
         )
         finetune_info["legacy_split"] = legacy_split
         finetune_info["seed"] = seed
+        finetune_info["split_policy"] = split_policy
+        finetune_info["split_manifest_path"] = (
+            str(split_manifest_path.resolve()) if split_manifest_path else None
+        )
         # 保存实际使用的索引，绘图和复现实验不再依赖重新抽样。
         finetune_info["train_indices"] = train_indices.tolist()
         finetune_info["test_indices"] = test_indices.tolist()

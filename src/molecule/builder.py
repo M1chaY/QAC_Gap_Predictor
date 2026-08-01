@@ -19,6 +19,7 @@ from src.molecule.runtime import require_pinned_rdkit
 PRIMARY_SEED = 0xF00D
 FALLBACK_SEEDS = (1, 4, 6, 8)
 MAX_OPTIMIZATION_ITERATIONS = 200
+PREDICTION_MAX_OPTIMIZATION_ITERATIONS = 2000
 CONFORMER_SCHEMA_VERSION = "etkdgv3_mmff94_uff_uncentered_v2"
 
 
@@ -66,14 +67,17 @@ def _embed(molecule: Chem.Mol, seed: int, use_random_coords: bool = False) -> in
         return -1
 
 
-def _optimize_geometry(molecule: Chem.Mol) -> tuple[bool, str]:
+def _optimize_geometry(
+    molecule: Chem.Mol,
+    max_iterations: int = MAX_OPTIMIZATION_ITERATIONS,
+) -> tuple[bool, str]:
     """Optimize one conformer and return convergence plus the method used."""
     try:
         if rdForceFieldHelpers.MMFFHasAllMoleculeParams(molecule):
             result = rdForceFieldHelpers.MMFFOptimizeMolecule(
                 molecule,
                 mmffVariant="MMFF94",
-                maxIters=MAX_OPTIMIZATION_ITERATIONS,
+                maxIters=max_iterations,
             )
             if result == 0:
                 return True, "MMFF94_CONVERGED"
@@ -89,7 +93,7 @@ def _optimize_geometry(molecule: Chem.Mol) -> tuple[bool, str]:
         if rdForceFieldHelpers.UFFHasAllMoleculeParams(molecule):
             result = rdForceFieldHelpers.UFFOptimizeMolecule(
                 molecule,
-                maxIters=MAX_OPTIMIZATION_ITERATIONS,
+                maxIters=max_iterations,
             )
             if result == 0:
                 return True, f"{mmff_status}|UFF_CONVERGED"
@@ -187,6 +191,63 @@ def build_3d_mol_with_status(smiles: str) -> tuple[Optional[Chem.Mol], str]:
     """Compatibility interface returning the molecule and full status."""
     result = build_3d_mol_with_details(smiles)
     return result.molecule, result.status
+
+
+def build_3d_mol_for_prediction_with_status(
+    smiles: str,
+) -> tuple[Optional[Chem.Mol], str]:
+    """构建预测用构象；严格流程失败时延长优化，并保留可审计状态。"""
+    strict_result = build_3d_mol_with_details(smiles)
+    if strict_result.molecule is not None:
+        return strict_result.molecule, strict_result.status
+
+    try:
+        identity = normalize_smiles_identity(smiles, reject_chirality=False)
+    except SmilesIdentityError as error:
+        return None, f"INVALID_SMILES|{error.reason}"
+
+    hydrogen_complete = Chem.AddHs(identity.molecule)
+    attempts = [(PRIMARY_SEED, False, "ETKDG_PRIMARY")]
+    attempts.extend(
+        (seed, False, f"ETKDG_SEED_{seed}")
+        for seed in (*FALLBACK_SEEDS, 11, 17, 23, 29)
+    )
+    attempts.append((1, True, "ETKDG_RANDOM_COORDS"))
+    valid_nonconverged = None
+    valid_nonconverged_status = None
+    final_status = strict_result.status
+
+    for seed, use_random_coords, embed_method in attempts:
+        molecule = Chem.Mol(hydrogen_complete)
+        if _embed(molecule, seed, use_random_coords) != 0:
+            final_status = f"{embed_method}|EXTENDED_EMBED_FAILED"
+            continue
+        converged, optimization_method = _optimize_geometry(
+            molecule,
+            max_iterations=PREDICTION_MAX_OPTIMIZATION_ITERATIONS,
+        )
+        if not _coordinates_are_valid(molecule):
+            final_status = (
+                f"{embed_method}|EXTENDED_{optimization_method}|INVALID_COORDINATES"
+            )
+            continue
+        if converged:
+            return (
+                molecule,
+                f"{embed_method}|EXTENDED_{PREDICTION_MAX_OPTIMIZATION_ITERATIONS}_"
+                f"{optimization_method}",
+            )
+        if valid_nonconverged is None:
+            valid_nonconverged = Chem.Mol(molecule)
+            valid_nonconverged_status = (
+                f"{embed_method}|EXTENDED_{PREDICTION_MAX_OPTIMIZATION_ITERATIONS}_"
+                f"{optimization_method}|ACCEPTED_VALID_NONCONVERGED_FOR_PREDICTION"
+            )
+        final_status = f"{embed_method}|EXTENDED_{optimization_method}"
+
+    if valid_nonconverged is not None:
+        return valid_nonconverged, valid_nonconverged_status
+    return None, final_status
 
 
 def build_3d_mol(smiles: str) -> Optional[Chem.Mol]:

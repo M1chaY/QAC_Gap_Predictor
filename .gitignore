@@ -41,3 +41,7 @@ data/qm9/
 data/r4n/mol_files/
 !data/.gitkeep
 *.log
+
+# Local, pre-Stage-3 experimental archives.  These files stay available on
+# this workstation but are deliberately excluded from GitHub.
+/archive/

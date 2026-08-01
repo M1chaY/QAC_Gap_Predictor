@@ -19,7 +19,7 @@ import torch
 
 from src import GapPredictionGNN, set_seed
 from src.dataset.feature_pipeline import compute_global_features
-from src.molecule.builder import build_3d_mol_with_status
+from src.molecule.builder import build_3d_mol_for_prediction_with_status
 from src.molecule.features import FEATURE_COLUMNS
 from src.molecule.graph_converter import mol_to_graph
 from src.molecule.identity import canonicalize_smiles_column
@@ -122,7 +122,7 @@ def load_prediction_candidates(candidate_csv: Path, gold_xlsx: Path) -> pd.DataF
 
 
 def smiles_to_graph(smiles: str, global_features: list) -> tuple[object, str]:
-    mol, conformer_status = build_3d_mol_with_status(smiles)
+    mol, conformer_status = build_3d_mol_for_prediction_with_status(smiles)
     if mol is None:
         return None, conformer_status
     return (

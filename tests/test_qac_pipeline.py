@@ -196,6 +196,40 @@ class QacPipelineTests(unittest.TestCase):
             self.assertEqual(called, [6380])
             self.assertEqual(pd.read_csv(output_path).iloc[0]["property_status"], "COMPLETE")
 
+    def test_property_resume_accepts_string_values_after_numeric_dtype_inference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "cleaned.csv"
+            output_path = root / "props.csv"
+            pd.DataFrame(
+                {"SMILES": ["C[N+](C)(C)C"], "cid": [6380]}
+            ).to_csv(input_path, index=False)
+
+            step2_add_properties(
+                str(input_path),
+                str(output_path),
+                verbose=False,
+                request_delay=0,
+                checkpoint_every=1,
+                require_complete=False,
+                query_fn=lambda cid: {"property_status": "QUERY_ERROR"},
+            )
+            step2_add_properties(
+                str(input_path),
+                str(output_path),
+                verbose=False,
+                request_delay=0,
+                checkpoint_every=1,
+                query_fn=lambda cid: {
+                    "molecular_weight": "74.14",
+                    "xlogp": 0.3,
+                    "property_status": "COMPLETE",
+                },
+            )
+            result = pd.read_csv(output_path)
+            self.assertEqual(result.iloc[0]["property_status"], "COMPLETE")
+            self.assertAlmostEqual(float(result.iloc[0]["molecular_weight"]), 74.14)
+
     def test_cas_checksum_filters_ec_numbers(self):
         self.assertTrue(is_valid_cas_number("75-57-0"))
         self.assertFalse(is_valid_cas_number("200-880-8"))

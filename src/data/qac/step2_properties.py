@@ -64,6 +64,10 @@ def _resume_frame(input_df: pd.DataFrame, output_csv: str, resume: bool) -> pd.D
         for column in OUTPUT_COLUMNS:
             if column in previous:
                 df[column] = df["SMILES"].map(previous[column])
+    # pandas 3不再允许把PubChem返回的字符串值写回自动推断的float列。
+    # 属性表同时包含数值、文本和空值，恢复查询前统一保留为object。
+    for column in OUTPUT_COLUMNS:
+        df[column] = df[column].astype("object")
     df["property_status"] = (
         df["property_status"].fillna("").astype(str).str.upper()
     )

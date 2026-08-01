@@ -1,8 +1,0 @@
-parameter,legacy_30902_search,current_200_trial_search
-gat_dims,96 / 112 / 96,48 / 128 / 128
-mlp_dims,112 / 112 / 64 / 128 / 128,80 / 16 / 112
-num_heads,8,8
-dropout,0.1,0.1
-lr,0.001530738226,0.003107903369
-weight_decay,0.0006803597487,1.441261987e-05
-model_parameters,92385,49617

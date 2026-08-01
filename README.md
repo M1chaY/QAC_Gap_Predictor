@@ -121,51 +121,22 @@ python scripts/models/plot_pretrain_results.py
 
 预训练会逐轮刷新 `qm9_pretrain_history.csv` 和
 `qm9_pretrain_progress.json`，并分别保存最后一轮与回滚到最低验证 MAE
-checkpoint 的 Train/Val/Test 指标。旧超参数复现实验与正式流程隔离：
+checkpoint 的 Train/Val/Test 指标。旧超参数复现与新旧模型比较属于派生检查，
+已移入本地忽略归档；范围见 `docs/QAC_PRE_STAGE3_ARCHIVE_20260802.md`。
+
+### 4. QAC Stage 3 正式训练
+
+Stage 1/2 的搜索和诊断产物已移入本地忽略归档；正式入口唯一为：
 
 ```bash
-python scripts/models/demo/legacy_optuna_pretrain.py
-python scripts/models/compare_qm9_pretrains.py
+python scripts/models/qac_finetune_stage3_reinit_head.py --preflight
+python scripts/models/qac_finetune_stage3_reinit_head.py
 ```
 
-### 4. 在 QAC 数据集上微调
-
-统一微调入口：
-
-```bash
-python scripts/models/gnn_finetune_onqac.py
-```
-
-脚本提供六个常用预设；默认保留原增强版的 C 策略和双增强：
-
-```bash
-python scripts/models/gnn_finetune_onqac.py --preset baseline
-python scripts/models/gnn_finetune_onqac.py --preset all_trainable_augmented
-python scripts/models/gnn_finetune_onqac.py --preset head_only
-python scripts/models/gnn_finetune_onqac.py --preset head_only_augmented
-python scripts/models/gnn_finetune_onqac.py --preset last_gat_plus_head
-python scripts/models/gnn_finetune_onqac.py --preset last_gat_plus_head_augmented
-```
-
-冻结策略为 A（全部参数）、B（仅 MLP 头部）或 C（最后一层 GAT 加 MLP 头部）。坐标噪声与节点掩码可通过 `--coord-noise-std` 和 `--node-mask-ratio` 独立覆盖，因此也支持仅开启一种增强。统一产物保存为 `models/qac_finetuned.pt`，实际策略、增强强度和随机种子均记录在 checkpoint 中。
-
-使用当前种子 42 和另外 4 个种子重复训练默认迁移策略：
-
-```bash
-python scripts/models/gnn_finetune_onqac_multiseed.py
-```
-
-默认种子为 42、123、456、789、2024。各次模型及历史会以 `seed_<数值>` 后缀分别保存，跨种子结果写入 `models/params/qac_finetune_multiseed_results.csv`，均值和标准差写入 `models/params/qac_finetune_multiseed_summary.json`。也可通过 `--seeds` 指定其他种子。
-
-仓库当前的上述两个汇总文件包含 20 个随机种子的实验结果，并按测试集 RMSE 从低到高排列。
-
-对筛选出的种子执行重复稳定性实验：
-
-```bash
-python scripts/models/gnn_finetune_repeated_seeds.py
-```
-
-当前重复实验选择 21、42、666、1337、456，每个种子汇总 5 次结果。逐次结果保存至 `models/params/qac_finetune_repeated_seed_results.csv`，按平均测试 RMSE 排序的种子级统计保存至 `models/params/qac_finetune_repeated_seed_summary.json`。
+该流程保留 QM9 GAT 编码器，重置 MLP 回归头与输出层，在全部100个开发样本上按
+42、123、456、789、2024五个种子训练。五份 checkpoint 通过输入指纹、索引、
+初始化、BN 策略、严格加载和精确1000步门禁后，才会一次性评估固定24分子 Test。
+完整协议见 `models/params/QAC_STAGE3_HANDOFF_20260802.md`。
 
 ### 5. 批量预测并汇总结果
 

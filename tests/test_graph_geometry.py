@@ -5,7 +5,10 @@ import numpy as np
 import pandas as pd
 
 from src.dataset.pipeline import convert_smiles_to_graphs_with_report
-from src.molecule.builder import build_3d_mol_with_details
+from src.molecule.builder import (
+    build_3d_mol_for_prediction_with_status,
+    build_3d_mol_with_details,
+)
 from src.molecule.features import compute_features_from_smiles
 from src.molecule.graph_converter import (
     EDGE_FEATURE_NAMES,
@@ -82,6 +85,15 @@ class GraphGeometryTests(unittest.TestCase):
             "absolute_xyz_in_node_features",
         )
         self.assertEqual(provenance["edge_feature_schema"], "bond_order")
+
+    def test_prediction_fallback_converges_long_chain_candidate(self):
+        smiles = "CCCCCCCCCCCCCCCCC[N+](C)(C)C"
+        strict = build_3d_mol_with_details(smiles)
+        self.assertIsNone(strict.molecule)
+
+        molecule, status = build_3d_mol_for_prediction_with_status(smiles)
+        self.assertIsNotNone(molecule)
+        self.assertIn("EXTENDED_2000_MMFF94_CONVERGED", status)
 
 
 if __name__ == "__main__":
