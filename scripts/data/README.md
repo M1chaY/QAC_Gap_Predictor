@@ -1,6 +1,6 @@
 # Data workflow entry points
 
-Project version: `Ver 5.0beta2`.
+Project version: `Ver 5.0.1`.
 
 This directory contains thin, reproducible entry points for the maintained
 data pipeline.  Cleaning and graph-construction rules live in `qac_gap` rather

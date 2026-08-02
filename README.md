@@ -1,6 +1,6 @@
 # QAC Gap Predictor
 
-`Ver 5.0` provides a reproducible transfer-learning workflow for predicting
+`Ver 5.0.1` provides a reproducible transfer-learning workflow for predicting
 quaternary ammonium compound (QAC) energy gaps. A GAT encoder is pretrained on
 QM9, fine-tuned on the labeled QAC set, and used to rank QAC candidates. The
 final screening step retains chloride or bromide salts with a CAS number

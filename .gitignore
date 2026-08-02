@@ -36,10 +36,16 @@ venv.bak/
 .DS_Store
 Thumbs.db
 
-# Large, reproducible PyG QM9 download/cache.  It is rebuilt locally by
-# scripts/data/prepare_qm9.py; keep only its acquisition instructions.
+# Large, reproducible PyG QM9 download/cache. It is rebuilt locally by
+# scripts/data/prepare_qm9.py; keep only the directory documentation.
 /data/qm9/*
 !/data/qm9/README.md
+!/data/qm9/raw/
+/data/qm9/raw/*
+!/data/qm9/raw/README.md
+!/data/qm9/processed/
+/data/qm9/processed/*
+!/data/qm9/processed/README.md
 !data/.gitkeep
 
 # Local experimental archives. These files stay available on
