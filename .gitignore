@@ -36,17 +36,19 @@ venv.bak/
 .DS_Store
 Thumbs.db
 
-# Project specific
-data/qm9/
-data/r4n/mol_files/
+# Large, reproducible PyG QM9 download/cache.  It is rebuilt locally by
+# scripts/data/prepare_qm9.py; keep only its acquisition instructions.
+/data/qm9/*
+!/data/qm9/README.md
 !data/.gitkeep
-*.log
 
 # Local experimental archives. These files stay available on
 # this workstation but are deliberately excluded from GitHub.
 /archive/
 
-# Generated training, prediction, and diagnostic runs.  Canonical reference
-# datasets, manifests, configs, and checkpoints remain explicitly tracked.
-/outputs/
-/artifacts/
+# Formal workflow outputs, datasets, checkpoints, predictions, logs, and
+# diagnostic records are release artifacts and are versioned.
+
+# Rendered figures can always be regenerated from the versioned run records.
+/outputs/figures/*
+!/outputs/figures/README.md

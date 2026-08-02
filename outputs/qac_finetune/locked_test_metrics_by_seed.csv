@@ -1,0 +1,6 @@
+seed,test_r2,test_mae,test_rmse,model_path
+42,0.8903547525405884,0.18688362836837769,0.22896316647529602,outputs\qac_finetune\checkpoints\qac_finetuned_seed_42.pt
+123,0.8683122396469116,0.19745765626430511,0.2509247362613678,outputs\qac_finetune\checkpoints\qac_finetuned_seed_123.pt
+456,0.9080156683921814,0.15689529478549957,0.2097140997648239,outputs\qac_finetune\checkpoints\qac_finetuned_seed_456.pt
+789,0.9239344596862793,0.14628900587558746,0.19070619344711304,outputs\qac_finetune\checkpoints\qac_finetuned_seed_789.pt
+2024,0.9143632054328918,0.1559973508119583,0.20234891772270203,outputs\qac_finetune\checkpoints\qac_finetuned_seed_2024.pt

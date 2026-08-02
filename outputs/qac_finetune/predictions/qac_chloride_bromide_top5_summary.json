@@ -1,0 +1,21 @@
+{
+  "definition": "XLogP <= 5 and a chloride or bromide PubChem synonym that passes CAS format/checksum validation",
+  "commercial_availability_verified": false,
+  "queried_rank_prefix_unique_candidates": 28,
+  "queried_candidates_with_any_halide_cas": 6,
+  "original_top5_slots": 25,
+  "original_top5_slots_with_any_halide_cas": 10,
+  "original_top5_slot_cas_hit_rate": 0.4,
+  "original_top5_unique_candidates": 5,
+  "original_top5_unique_candidates_with_any_halide_cas": 2,
+  "original_top5_unique_cas_hit_rate": 0.4,
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2024
+  ],
+  "top5_by_seed_path": "outputs\\qac_finetune\\predictions\\qac_chloride_bromide_top5_by_seed.csv",
+  "frequency_path": "outputs\\qac_finetune\\predictions\\qac_chloride_bromide_top5_frequency.csv"
+}

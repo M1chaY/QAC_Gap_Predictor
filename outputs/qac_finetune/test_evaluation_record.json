@@ -1,0 +1,20 @@
+{
+  "status": "TEST_EVALUATION_COMPLETED_ONCE",
+  "protocol": "qac_finetune_pretrained_encoder_v1",
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2024
+  ],
+  "test_gate_record": "outputs\\qac_finetune\\test_gate_record.json",
+  "checkpoint_sha256": {
+    "42": "2530fb3ede68658c7f15652f6b2818e787636b7b17ab8c3dff554305861a906d",
+    "123": "984f382c0e9bb09e642d7e0a627fd6e7ab425fbe460fc7d74e20faa42f3a3dac",
+    "456": "947648b6fc1fbcc60a016468e6dfbb05a4059e4be497291e91ce6ccbe99d5b62",
+    "789": "d892ea878e25aeecfc493c30b7bd5eab27b34f5ddf874d150f05774eb6e24f08",
+    "2024": "86946240e0fb9c004bfb2ac712f33e58833a429f63376a015135d6cf509ee3eb"
+  },
+  "metrics_path": "outputs\\qac_finetune\\locked_test_metrics_by_seed.csv"
+}

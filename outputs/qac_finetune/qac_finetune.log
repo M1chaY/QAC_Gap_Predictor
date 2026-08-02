@@ -1,0 +1,25 @@
+Loading dataset: E:\Github\QAC_Gap_Predictor\data\qac_prepared.joblib
+Loaded: 124 graph objects
+Device input verified; development=100; locked Test=24
+Loading pretrained model: E:\Github\QAC_Gap_Predictor\models\qm9_pretrained.pt
+  Best epoch: 196
+  Val MAE: 0.1421
+[1/5] Training seed=42; locked Test remains unavailable
+seed=42: steps=1000, epochs=77, development MAE=0.139225, saved=qac_finetuned_seed_42.pt
+[2/5] Training seed=123; locked Test remains unavailable
+seed=123: steps=1000, epochs=77, development MAE=0.165687, saved=qac_finetuned_seed_123.pt
+[3/5] Training seed=456; locked Test remains unavailable
+seed=456: steps=1000, epochs=77, development MAE=0.137546, saved=qac_finetuned_seed_456.pt
+[4/5] Training seed=789; locked Test remains unavailable
+seed=789: steps=1000, epochs=77, development MAE=0.127960, saved=qac_finetuned_seed_789.pt
+[5/5] Training seed=2024; locked Test remains unavailable
+seed=2024: steps=1000, epochs=77, development MAE=0.127490, saved=qac_finetuned_seed_2024.pt
+All five checkpoints passed the Test gate. Beginning the one allowed Test evaluation.
+Computing global molecular features...
+
+Computing features:   0%|          | 0/378 [00:00<?, ?it/s]
+Computing features:  38%|��������      | 144/378 [00:00<00:00, 1438.44it/s]
+Computing features:  76%|����������������  | 288/378 [00:00<00:00, 1329.87it/s]
+Computing features: 100%|��������������������| 378/378 [00:00<00:00, 1263.73it/s]
+Global feature computation complete
+Report: E:\Github\QAC_Gap_Predictor\outputs\qac_finetune\finetune_report.md

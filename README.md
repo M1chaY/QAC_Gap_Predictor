@@ -1,6 +1,6 @@
 # QAC Gap Predictor
 
-`Ver 5.0beta2` provides a reproducible transfer-learning workflow for predicting
+`Ver 5.0` provides a reproducible transfer-learning workflow for predicting
 quaternary ammonium compound (QAC) energy gaps. A GAT encoder is pretrained on
 QM9, fine-tuned on the labeled QAC set, and used to rank QAC candidates. The
 final screening step retains chloride or bromide salts with a CAS number
@@ -34,8 +34,10 @@ optimizer steps per seed, full-model optimization, a newly initialized QAC
 prediction head, and fixed BatchNorm running statistics. Test data is not used
 for optimization or model selection.
 
-Generated checkpoints, tables, logs, and figures are written to `outputs/`,
-which is excluded from Git. The PowerShell 7 launcher
+Generated checkpoints, tables, logs, and run records are written to `outputs/`
+and are versioned as formal workflow artifacts. Rendered figures are excluded
+because they can be regenerated from those records; see `outputs/figures/README.md`.
+The PowerShell 7 launcher
 `scripts/workflows/run_qac_finetune.ps1` captures the training log and exit code.
 
 ## Results
@@ -67,7 +69,7 @@ scripts/models/       Search, training, prediction, and screening commands
 scripts/workflows/    Portable PowerShell workflow launcher
 src/qac_gap/           Installable Python package
 tests/                 Unit and protocol-safety tests
-outputs/               Generated local runs (Git-ignored)
+outputs/               Versioned runs; rendered figures are regenerated locally
 ```
 
 ## Verification

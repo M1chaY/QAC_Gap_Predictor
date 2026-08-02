@@ -1,6 +1,6 @@
 # QAC Gap Predictor：迁移学习完整操作报告
 
-版本：`Ver 5.0beta2`
+版本：`Ver 5.0`
 日期：2026-08-03
 
 本文记录当前正式、可复现的完整操作链。内容只包含数据构建、模型训练、
@@ -21,8 +21,9 @@ pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-所有命令均从仓库根目录运行。新生成的训练、预测、日志和图片统一写入
-`outputs/`，该目录不提交 Git。
+所有命令均从仓库根目录运行。新生成的训练、预测、日志和运行记录统一写入
+`outputs/` 并提交 Git。`outputs/figures/` 下的渲染图片不提交，因为可由
+版本化训练 history 按 `outputs/figures/README.md` 重建。
 
 ## 2. QM9 数据准备
 

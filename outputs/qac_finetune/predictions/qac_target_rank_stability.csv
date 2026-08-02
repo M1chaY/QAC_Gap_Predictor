@@ -1,0 +1,4 @@
+Index,Num_c,SMILES,cid,candidate_name,xlogp,xlogp_eligible,gap,prediction_count,predicted_gap_mean,predicted_gap_sd,rank_mean,rank_sd,rank_min,rank_max,top5_count,top5_frequency
+23,9,CCCCCC[N+](C)(C)C,84774,N6111,2.6,True,6.452,5,6.53170223236084,0.06347548625146417,16.8,1.9235384061671348,15,20,0,0.0
+81,11,CCCCCCCC[N+](C)(C)C,24950,N8111,4.2,True,6.009,5,6.315156555175781,0.08094814629623649,4.8,0.44721359549995787,4,5,5,1.0
+139,12,CCCCCCCCC[N+](C)(C)C,37620,N9111,5.0,True,5.721,5,6.032278156280517,0.10076753062909759,1.0,0.0,1,1,5,1.0

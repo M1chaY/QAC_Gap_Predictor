@@ -37,7 +37,10 @@ python scripts/data/prepare_graphs.py
 Generated JSON/CSV reports describe a concrete run.  The README files next to
 the implementations define the maintained policy.
 
-The GB-scale PyG download/cache stays under `data/qm9/` and is ignored by Git.
+Only the GB-scale PyG QM9 download/cache under `data/qm9/raw/` and
+`data/qm9/processed/` is ignored by Git; its local acquisition instructions
+are versioned in `data/qm9/README.md`. The curated datasets and formal
+workflow outputs are versioned.
 Maintained curated outputs are stored directly under `data/`.
 
 For the current candidate-selection result, the formal salt condition
