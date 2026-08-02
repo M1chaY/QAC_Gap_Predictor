@@ -1,5 +1,12 @@
 # Optuna GNN Hyperparameter Search Report
 
+> Archived as the official source-model hyperparameter report for project
+> version `4.0.1`. The selected configuration was used to create
+> `models/qm9_pretrained.pt`, which was subsequently used by the completed
+> Stage3 transfer-learning protocol. See
+> `reports/QAC_TRANSFER_LEARNING_COMPLETE_OPERATIONS_20260802.md` for the
+> end-to-end result.
+
 ## Search Information
 
 | Parameter | Value |

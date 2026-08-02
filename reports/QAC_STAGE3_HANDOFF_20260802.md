@@ -1,8 +1,24 @@
-# QAC迁移学习下一阶段交接说明（2026-08-02）
+# QAC Stage3 协议交接记录（2026-08-02）
+
+> v4.0.1 完成状态：本文件保留为 Stage3 执行前的协议来源记录。正式五种子
+> 训练、Test 门禁与一次性评估、378 候选预测及 Cl/Br CAS 约束 Top5 已完成。
+> 最终操作、结果和产物清单以
+> `reports/QAC_TRANSFER_LEARNING_COMPLETE_OPERATIONS_20260802.md` 为准。
+
+## 0. v4.0.1 最终结果
+
+- 固定 24 分子 Test：`R² = 0.901307 ± 0.025859`；
+- 固定 24 分子 Test：`MAE = 0.169678 ± 0.028104 eV`；
+- 固定 24 分子 Test：`RMSE = 0.215799 ± 0.027807 eV`；
+- 三个预设 Test 目标全部达到；
+- 378 个候选五 Seed 预测完成，185 个候选满足 `XLogP <= 5`；
+- Cl/Br CAS 约束 Top5 已完成，N9111、N8111、N6111、Index 401 的五 Seed
+  入选率均为 100%；
+- 当前剩余正式工作为使用已保存结果绘图，不再重新训练或访问固定 Test。
 
 ## 1. 交接目标
 
-下一会话应完成一个新的正式五种子训练与评估流程：使用严格CV已经选出的
+本记录定义的任务是完成一个正式五种子训练与评估流程：使用严格CV已经选出的
 `pretrained_reinit_head`方案，在固定24分子Test之外的全部100个开发样本上训练
 5个最终模型；只有5个训练checkpoint全部通过配置、索引、哈希和步数门禁后，
 才能统一评估固定Test，随后生成全部378个QAC候选的五种子预测和
@@ -312,7 +328,7 @@ C:\Users\41315\.conda\envs\gnn_env\python.exe -u scripts/models/qac_finetune_sta
 - `tests/test_qac_stage3_utils.py`：固定Test和候选排名测试；
 - `docs/QAC_PRE_STAGE3_ARCHIVE_20260802.md`：Stage 1/2与派生检查归档清单。
 
-## 12. 完成交付定义
+## 12. 完成交付定义（v4.0.1 已满足）
 
 只有同时满足以下条件才算下一阶段完成：
 

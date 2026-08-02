@@ -1,5 +1,9 @@
 # Model layer
 
+Project version: `4.0.1`. The formal Stage3 transfer run is complete; model
+modules remain the reproducible implementation and plotting reads saved
+artifacts without retraining.
+
 | Module | Responsibility |
 | --- | --- |
 | `gap_gnn.py` | Configurable edge-aware GAT plus MLP regressor |

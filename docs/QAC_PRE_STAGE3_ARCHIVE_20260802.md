@@ -1,5 +1,9 @@
 # QAC Stage 3 前历史归档（2026-08-02）
 
+> v4.0.1 状态：本文件仅记录 Stage3 前的归档边界。正式 Stage3 已完成；最终
+> 流程、指标、候选预测及 Cl/Br CAS Top5 见
+> `reports/QAC_TRANSFER_LEARNING_COMPLETE_OPERATIONS_20260802.md`。
+
 ## 目的与边界
 
 GitHub 保留从 QM9 获取、清洗、构图和超参数搜索，到 QAC 枚举、PubChem/CAS 查询、
@@ -40,7 +44,7 @@ Stage 1/2 用于诊断预训练负迁移、比较方案和确定唯一 Stage 3 �
 
 ## 变更边界
 
-- 未重新生成主链数据、未修改 `qm9_pretrained.pt`，未执行 Stage 3 训练或 Test 评估；
+- 本次归档操作本身未重新生成主链数据、未修改 `qm9_pretrained.pt`，也未在归档时执行 Stage 3 训练或 Test 评估；后续 v4.0.1 正式运行已经完成；
 - 固定 Test 清单保留在活动路径，因为 Stage 3 必须按分子身份解析同一 24 个分子；
 - 历史文件仅移动到本地忽略归档，不删除；Git 提交记录的是活动代码、必要数据、
   文档与从仓库工作树移除的历史路径。
