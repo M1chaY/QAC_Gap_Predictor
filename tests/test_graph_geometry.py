@@ -4,13 +4,13 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from src.dataset.pipeline import convert_smiles_to_graphs_with_report
-from src.molecule.builder import (
+from qac_gap.dataset.pipeline import convert_smiles_to_graphs_with_report
+from qac_gap.molecule.builder import (
     build_3d_mol_for_prediction_with_status,
     build_3d_mol_with_details,
 )
-from src.molecule.features import compute_features_from_smiles
-from src.molecule.graph_converter import (
+from qac_gap.molecule.features import compute_features_from_smiles
+from qac_gap.molecule.graph_converter import (
     EDGE_FEATURE_NAMES,
     NODE_FEATURE_NAMES,
     graph_provenance,
@@ -52,7 +52,7 @@ class GraphGeometryTests(unittest.TestCase):
 
     def test_rdkit_embedding_exception_is_reported_not_raised(self):
         with patch(
-            "src.molecule.builder.rdDistGeom.EmbedMolecule",
+            "qac_gap.molecule.builder.rdDistGeom.EmbedMolecule",
             side_effect=RuntimeError("RDKit invariant violation"),
         ):
             result = build_3d_mol_with_details("CCO")

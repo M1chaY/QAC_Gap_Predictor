@@ -2,14 +2,14 @@ import unittest
 
 import torch
 
-from scripts.models.gnn_finetune_onqac import (
+from qac_gap.training.gnn_finetune_onqac import (
     DEFAULT_PRESET,
     FINETUNE_PRESETS,
     configure_trainable_layers,
     create_model_from_checkpoint,
     resolve_finetune_options,
 )
-from src.model.gap_gnn import GapPredictionGNN
+from qac_gap.model.gap_gnn import GapPredictionGNN
 
 
 class FinetuneStrategyTests(unittest.TestCase):

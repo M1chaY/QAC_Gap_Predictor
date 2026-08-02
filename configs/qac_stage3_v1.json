@@ -1,0 +1,39 @@
+{
+  "protocol": "stage3_pretrained_encoder_reinitialized_head_v1",
+  "test_status": "LOCKED_NOT_EVALUATED",
+  "training_seeds": [42, 123, 456, 789, 2024],
+  "optimizer_steps": 1000,
+  "batch_size": 8,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "loss_name": "mae_l1",
+  "bn_strategy": "all_batchnorm_eval_during_training_no_running_stats_recalibration",
+  "inputs": {
+    "dataset": "data/qac_prepared.joblib",
+    "pretrained": "models/qm9_pretrained.pt",
+    "manifest": "data/manifests/qac_fixed_test_24.csv",
+    "candidate_csv": "data/qac/dataset_qac_c20_with_cid_cleaned.csv",
+    "gold_xlsx": "data/qac/qac_gap.xlsx",
+    "properties_csv": "data/qac/dataset_qac_c20_with_cid_with_props.csv"
+  },
+  "outputs": {
+    "training": "artifacts/stage3/qac_stage3_reinit_head",
+    "predictions": "artifacts/stage3/qac_stage3_reinit_head/predictions"
+  },
+  "expected_input_hashes": {
+    "dataset_sha256": "7e89920778a50abd254afc0373bf0ba4713d497ab10346b58f3da6688bf172de",
+    "pretrained_sha256": "444a8b5ea99e660f8328b97dc8d099d5ca4aab00fe304f80e0d1389a09b46a35",
+    "fixed_test_manifest_sha256": "8e5cf7aa189f86d2e189de50213464154c5b251cf49f3fd47ac974c49edd9f30",
+    "candidate_csv_sha256": "e797f5a8643c0b4108d05b88a3153d2af2cd0e2c4bda384faa1092e8862f8e4a",
+    "gold_xlsx_sha256": "d1c92ff00cec072a826a0fa590b47009297020c44f958abc6564232a55085c1f",
+    "properties_csv_sha256": "4c9fea7eb6869003c2a79d32fa35844be4a09ba5a24dadb41c2c9db4a8ada732"
+  },
+  "initialization": {
+    "source": "qm9_pretrained_full_model",
+    "gat_layers": "preserved",
+    "gat_batchnorm": "preserved_parameters_and_running_stats",
+    "mlp_layers": "reset_parameters",
+    "mlp_batchnorm": "reset_parameters",
+    "output_layer": "reset_parameters"
+  }
+}

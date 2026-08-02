@@ -1,0 +1,10 @@
+# Dataset-specific workflows
+
+- `qm9/`: PyG source loading, identity curation, rejection audit, graph build.
+- `qac/`: QAC enumeration, PubChem validation, DFT label preparation.
+
+Graph representation and joblib storage are shared through
+`qac_gap.dataset`; molecular identity and conformer rules live in
+`qac_gap.molecule`.
+
+Maintained CLI entry points are documented in `scripts/data/README.md`.

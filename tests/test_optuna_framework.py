@@ -5,14 +5,14 @@ from pathlib import Path
 import optuna
 import pandas as pd
 
-from scripts.models.optuna_gnn_framework import (
+from qac_gap.training.optuna_gnn_framework import (
     SearchCallback,
     ensure_study_signature,
     sqlite_storage_url,
     summarize_study,
     validate_search_dataset,
 )
-from src.io.report_saver import save_optuna_results
+from qac_gap.io.report_saver import save_optuna_results
 
 
 class FakeDataset:

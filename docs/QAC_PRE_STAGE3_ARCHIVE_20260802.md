@@ -17,12 +17,13 @@ Stage 1/2 用于诊断预训练负迁移、比较方案和确定唯一 Stage 3 �
 - QAC 主链：分子枚举、CID/属性/CAS 查询、数据准备代码，以及 `data/qac/` 中的
   各阶段 CSV、校验和、DFT Excel 和 `data/qac_prepared.joblib`；
 - Stage 3 正式脚本：`scripts/models/qac_finetune_stage3_reinit_head.py`；
-- Stage 3 工具与测试：`scripts/models/qac_stage3_utils.py`、对应测试；
-- Stage 3 所需运行基础：`scripts/models/gnn_finetune_onqac.py`、`prediction.py`，以及
-  `src/`；
+- Stage 3 工具与测试：`src/qac_gap/training/qac_stage3_utils.py`、对应测试；
+- Stage 3 所需运行基础：`src/qac_gap/training/`、`src/qac_gap/inference/`，以及
+  薄 CLI `scripts/models/`；
 - 不可替代输入：`data/qac_prepared.joblib`、候选 CSV、`qac_gap.xlsx`、完整 PubChem
-  属性表、`models/qm9_pretrained.pt` 和 `models/params/qac_fixed_test_24.csv`；
-- 协议依据：`models/params/QAC_STAGE3_HANDOFF_20260802.md`。
+  属性表、`models/qm9_pretrained.pt` 和 `data/manifests/qac_fixed_test_24.csv`；
+- 协议依据：`configs/qac_stage3_v1.json` 和
+  `reports/QAC_STAGE3_HANDOFF_20260802.md`。
 
 ## 归档内容
 

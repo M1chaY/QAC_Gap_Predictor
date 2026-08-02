@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from scripts.models.qac_stage3_utils import (
+from qac_gap.training.qac_stage3_utils import (
     DEFAULT_MANIFEST,
     TARGET_SMILES,
     add_deterministic_ranks,
@@ -13,7 +13,7 @@ from scripts.models.qac_stage3_utils import (
     metric_summary,
     resolve_fixed_test_indices,
 )
-from src import PreparedGraphDataset
+from qac_gap.dataset.joblib_loader import PreparedGraphDataset
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

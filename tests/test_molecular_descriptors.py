@@ -2,7 +2,7 @@ import unittest
 
 from rdkit import Chem
 
-from src.molecule.features import (
+from qac_gap.molecule.features import (
     DESCRIPTOR_SCHEMA_VERSION,
     compute_features_from_smiles,
     compute_global_descriptors,

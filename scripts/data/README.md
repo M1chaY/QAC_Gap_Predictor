@@ -1,32 +1,39 @@
-# Data Processing Scripts
+# Data workflow entry points
 
-This directory contains scripts for data processing and merging operations.
+This directory contains thin, reproducible entry points for the maintained
+data pipeline.  Cleaning and graph-construction rules live in `qac_gap` rather
+than in these scripts.
 
-## Scripts
+## Maintained commands
 
-### merge_qac_results.py
+| Script | Purpose |
+| --- | --- |
+| `prepare_qm9.py` | Download/load PyG QM9, curate identities, record rejections, and build `data/qm9_prepared.joblib` |
+| `prepare_qac.py` | Enumerate QAC cations and run/resume CID, property, and halide-CAS validation |
+| `prepare_qac_labels.py` | Join the validated QAC identities to the DFT gold table and create `data/qac.csv` |
+| `prepare_graphs.py` | Convert an arbitrary SMILES/target table into the project graph schema |
+| `generate_qac_structures.py` | Export strict, converged QAC conformers as MOL files |
+| `merge_qac_results.py` | Merge QAC metadata with DFT/model predictions |
 
-Merges the QAC base dataset with gap calculation/prediction results.
-
-**Input Files:**
-
-- `data/qac/dataset_qac_c20_with_cid_with_cas.csv` - Base dataset with CID and CAS
-- `models/qac_c20_gap.csv` - Gap calculation and prediction results
-
-**Output File:**
-
-- `data/qac_results.csv` - Merged dataset with gap values
-
-**Usage:**
+Run commands from the repository root after installing the package in editable
+mode:
 
 ```bash
-python scripts/data/merge_qac_results.py
+python -m pip install -e . --no-deps
+python scripts/data/prepare_qm9.py
+python scripts/data/prepare_qac.py
+python scripts/data/prepare_qac_labels.py
+python scripts/data/prepare_graphs.py
 ```
 
-**Merge Logic:**
+## Cleaning contracts
 
-- Uses SMILES as the primary key for matching
-- Performs left join to preserve all rows from the base dataset
-- Enforces one-to-one unique SMILES keys
-- Appends DFT gap, prediction, current model descriptors and conformer status
-- Writes a separate report for base candidates without prediction rows
+- `src/qac_gap/data/qm9/README.md`: QM9 rejection reasons and audit outputs
+- `src/qac_gap/data/qac/README.md`: PubChem status handling and deterministic filtering
+- `src/qac_gap/molecule/README.md`: strict training conformers versus prediction-only fallback
+
+Generated JSON/CSV reports describe a concrete run.  The README files next to
+the implementations define the maintained policy.
+
+The GB-scale PyG download/cache stays under `data/qm9/` and is ignored by Git.
+Maintained curated outputs are stored directly under `data/`.

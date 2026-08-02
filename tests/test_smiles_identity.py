@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from src.molecule.identity import (
+from qac_gap.molecule.identity import (
     SmilesIdentityError,
     canonicalize_smiles_column,
     normalize_smiles_identity,

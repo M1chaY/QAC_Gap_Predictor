@@ -4,21 +4,21 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.models.prediction import load_prediction_candidates
-from src.data.qac.cas_query import extract_valid_cas_numbers, is_valid_cas_number
-from src.data.qac.cleaner import clean_qac_dataset
-from src.data.qac.preprocessor import preprocess_qac_dataset
-from src.data.qac.pubchem_query import (
+from qac_gap.inference.prediction import load_prediction_candidates
+from qac_gap.data.qac.cas_query import extract_valid_cas_numbers, is_valid_cas_number
+from qac_gap.data.qac.cleaner import clean_qac_dataset
+from qac_gap.data.qac.preprocessor import preprocess_qac_dataset
+from qac_gap.data.qac.pubchem_query import (
     STATUS_FOUND,
     STATUS_NOT_FOUND,
     STATUS_QUERY_ERROR,
     query_pubchem_cid,
 )
-from src.data.qac.step1_cid import step1_validate_cid
-from src.data.qac.step2_properties import step2_add_properties
-from src.data.qm9.preprocessor import compute_molecular_descriptors
-from src.molecule.builder import build_3d_mol_with_status
-from src.molecule.features import compute_features_from_smiles
+from qac_gap.data.qac.step1_cid import step1_validate_cid
+from qac_gap.data.qac.step2_properties import step2_add_properties
+from qac_gap.data.qm9.preprocessor import compute_molecular_descriptors
+from qac_gap.molecule.builder import build_3d_mol_with_status
+from qac_gap.molecule.features import compute_features_from_smiles
 
 
 class _Response:

@@ -3,7 +3,7 @@ import unittest
 import torch
 from torch_geometric.data import Data
 
-from src.data.qm9.curation import curate_qm9_dataset, formula_from_atomic_numbers
+from qac_gap.data.qm9.curation import curate_qm9_dataset, formula_from_atomic_numbers
 
 
 def make_record(idx, smiles, atomic_numbers, gap=5.0):

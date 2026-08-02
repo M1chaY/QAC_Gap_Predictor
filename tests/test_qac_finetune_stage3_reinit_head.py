@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from scripts.models.qac_finetune_stage3_reinit_head import (
+from qac_gap.training.qac_finetune_stage3_reinit_head import (
     BN_STRATEGY,
     EXPECTED_INPUT_HASHES,
     INITIALIZATION,
@@ -21,7 +21,7 @@ from scripts.models.qac_finetune_stage3_reinit_head import (
     training_schedule,
     validate_test_gate,
 )
-from src.model.gap_gnn import GapPredictionGNN
+from qac_gap.model.gap_gnn import GapPredictionGNN
 
 
 def make_model() -> GapPredictionGNN:

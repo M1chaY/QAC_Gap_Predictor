@@ -45,3 +45,7 @@ data/r4n/mol_files/
 # Local, pre-Stage-3 experimental archives.  These files stay available on
 # this workstation but are deliberately excluded from GitHub.
 /archive/
+
+# Generated training, prediction, and diagnostic runs.  Canonical reference
+# datasets, manifests, configs, and checkpoints remain explicitly tracked.
+/artifacts/

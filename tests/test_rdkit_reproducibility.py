@@ -8,11 +8,11 @@ import torch
 from rdkit import rdBase
 from torch_geometric.data import Data
 
-from src.io.saver import save_graph_dataset
-from src.molecule.builder import conformer_provenance
-from src.molecule.features import descriptor_provenance
-from src.molecule.graph_converter import graph_provenance
-from src.molecule.runtime import (
+from qac_gap.io.saver import save_graph_dataset
+from qac_gap.molecule.builder import conformer_provenance
+from qac_gap.molecule.features import descriptor_provenance
+from qac_gap.molecule.graph_converter import graph_provenance
+from qac_gap.molecule.runtime import (
     REQUIRED_RDKIT_VERSION,
     rdkit_provenance,
     require_pinned_rdkit,

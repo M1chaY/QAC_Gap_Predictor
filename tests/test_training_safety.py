@@ -9,15 +9,14 @@ import torch
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 
-from scripts.data.merge_qac_results import merge_datasets
-from scripts.dataset_preparation.dataset_qac_workflow import cleaned_path_for
-from scripts.models.gnn_pretrain_onqm9 import (
+from qac_gap.inference.merge_qac_results import merge_datasets
+from qac_gap.training.gnn_pretrain_onqm9 import (
     build_split_indices,
     validate_legacy_parameter_config,
     validate_pretrain_config,
 )
-from scripts.models.plot_pretrain_results import resolve_evaluation_indices
-from src.model.training import evaluate, train_epoch
+from qac_gap.reporting.plot_pretrain_results import resolve_evaluation_indices
+from qac_gap.model.training import evaluate, train_epoch
 
 
 class _DatasetInfo:
@@ -135,12 +134,6 @@ class TrainingSafetyTests(unittest.TestCase):
         np.testing.assert_array_equal(train, [7, 3])
         self.assertEqual(len(val), 0)
         np.testing.assert_array_equal(test, [0, 1, 2, 4, 5, 6, 8, 9])
-
-    def test_cleaner_filename_matches_workflow(self):
-        self.assertEqual(
-            cleaned_path_for("dataset_qac_c20_with_cid.csv"),
-            "dataset_qac_c20_with_cid_cleaned.csv",
-        )
 
     def test_merge_distinguishes_missing_key_from_missing_prediction(self):
         base = pd.DataFrame({"SMILES": ["A", "B", "C"], "CID": [1, 2, 3]})
