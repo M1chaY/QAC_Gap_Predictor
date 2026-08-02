@@ -46,6 +46,9 @@ Thumbs.db
 # this workstation but are deliberately excluded from GitHub.
 /archive/
 
+# Development-only test suite; formal training and inference do not import it.
+/tests/
+
 # Formal workflow outputs, datasets, checkpoints, predictions, logs, and
 # diagnostic records are release artifacts and are versioned.
 

@@ -42,7 +42,8 @@ The five checkpoints each predict 378 QAC candidates. Ranking is restricted to
 | N8111 | 4.20 | 6.315157 ± 0.080948 | 4.80 ± 0.45 | 4-5 | 100% |
 | N9111 | 5.00 | 6.032278 ± 0.100768 | 1.00 ± 0.00 | 1-1 | 100% |
 
-Generated checkpoints and tables are written to `outputs/qac_finetune/`.
+The five versioned checkpoints are in `models/qac_finetune/`; training tables,
+fixed-Test records, and prediction outputs are in `outputs/qac_finetune/`.
 
 ## Input fingerprints
 

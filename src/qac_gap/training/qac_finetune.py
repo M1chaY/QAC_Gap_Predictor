@@ -64,6 +64,7 @@ CANDIDATE_CSV = _protocol_path("inputs", "candidate_csv")
 GOLD_XLSX = _protocol_path("inputs", "gold_xlsx")
 PROPERTIES_CSV = _protocol_path("inputs", "properties_csv")
 OUTPUT_DIR = _protocol_path("outputs", "training")
+CHECKPOINT_DIR = _protocol_path("outputs", "checkpoints")
 PREDICTION_DIR = _protocol_path("outputs", "predictions")
 
 PROTOCOL = PROTOCOL_CONFIG["protocol"]
@@ -215,8 +216,8 @@ def load_and_validate_inputs(
     return actual_hashes, dataset, development_indices, test_indices, manifest
 
 
-def checkpoint_path_for(output_dir: Path, seed: int) -> Path:
-    return output_dir / "checkpoints" / f"qac_finetuned_seed_{seed}.pt"
+def checkpoint_path_for(checkpoint_dir: Path, seed: int) -> Path:
+    return checkpoint_dir / f"qac_finetuned_seed_{seed}.pt"
 
 
 def history_path_for(output_dir: Path, seed: int) -> Path:
@@ -347,9 +348,10 @@ def train_one_seed(
     pretrained_checkpoint: dict,
     device: torch.device,
     output_dir: Path,
+    checkpoint_dir: Path,
 ) -> Path:
     """Train one protocol-compliant model without constructing a Test loader."""
-    checkpoint_path = checkpoint_path_for(output_dir, seed)
+    checkpoint_path = checkpoint_path_for(checkpoint_dir, seed)
     if checkpoint_path.exists():
         raise FileExistsError(
             f"Refusing to overwrite existing fine-tuning checkpoint: {checkpoint_path}"
@@ -658,6 +660,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gold-xlsx", type=Path, default=GOLD_XLSX)
     parser.add_argument("--properties-csv", type=Path, default=PROPERTIES_CSV)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    parser.add_argument("--checkpoint-dir", type=Path, default=CHECKPOINT_DIR)
     parser.add_argument("--prediction-dir", type=Path, default=PREDICTION_DIR)
     parser.add_argument("--skip-existing", action="store_true")
     parser.add_argument(
@@ -681,6 +684,7 @@ def main() -> int:
         )
         return 0
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.checkpoint_dir.mkdir(parents=True, exist_ok=True)
     ensure_test_has_not_been_evaluated(args.output_dir)
     ensure_final_outputs_are_absent(args.output_dir, args.prediction_dir)
     hashes, dataset, development_indices, test_indices, manifest = load_and_validate_inputs(args)
@@ -691,7 +695,7 @@ def main() -> int:
     checkpoint_paths: list[Path] = []
     history_paths: list[Path] = []
     for position, seed in enumerate(TRAINING_SEEDS, start=1):
-        checkpoint_path = checkpoint_path_for(args.output_dir, seed)
+        checkpoint_path = checkpoint_path_for(args.checkpoint_dir, seed)
         history_path = history_path_for(args.output_dir, seed)
         if checkpoint_path.exists() or history_path.exists():
             if not args.skip_existing:
@@ -716,7 +720,15 @@ def main() -> int:
         print(f"[{position}/5] Training seed={seed}; locked Test remains unavailable")
         checkpoint_paths.append(
             train_one_seed(
-                seed, hashes, dataset, development_indices, test_indices, pretrained, device, args.output_dir
+                seed,
+                hashes,
+                dataset,
+                development_indices,
+                test_indices,
+                pretrained,
+                device,
+                args.output_dir,
+                args.checkpoint_dir,
             )
         )
         history_paths.append(history_path)

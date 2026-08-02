@@ -20,7 +20,7 @@ from qac_gap.molecule.builder import build_3d_mol_for_prediction_with_status
 from qac_gap.molecule.features import FEATURE_COLUMNS
 from qac_gap.molecule.graph_converter import mol_to_graph
 from qac_gap.molecule.identity import canonicalize_smiles_column
-from qac_gap.paths import OUTPUTS_DIR, QAC_DIR
+from qac_gap.paths import MODEL_DIR, OUTPUTS_DIR, QAC_DIR
 
 
 warnings.filterwarnings("ignore", message=".*torch-scatter.*")
@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--model",
         type=Path,
-        default=OUTPUTS_DIR / "qac_finetune" / "checkpoints" / "qac_finetuned_seed_42.pt",
+        default=MODEL_DIR / "qac_finetune" / "qac_finetuned_seed_42.pt",
     )
     parser.add_argument(
         "--output",

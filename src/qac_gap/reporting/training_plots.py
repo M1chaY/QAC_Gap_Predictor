@@ -120,7 +120,7 @@ MODEL_CONFIGS = {
         "train_script": "python scripts/models/qm9_pretrain.py"
     },
     "finetune": {
-        "model_path": OUTPUTS_DIR / "qac_finetune" / "checkpoints" / "qac_finetuned_seed_42.pt",
+        "model_path": MODEL_DIR / "qac_finetune" / "qac_finetuned_seed_42.pt",
         "history_path": OUTPUTS_DIR / "qac_finetune" / "training_history_seed_42.csv",
         "dataset_path": DATA_DIR / "qac_prepared.joblib",
         "loss_plot_name": "qac_finetune_loss_curve.png",

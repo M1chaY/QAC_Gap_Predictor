@@ -18,6 +18,7 @@
   },
   "outputs": {
     "training": "outputs/qac_finetune",
+    "checkpoints": "models/qac_finetune",
     "predictions": "outputs/qac_finetune/predictions"
   },
   "expected_input_hashes": {

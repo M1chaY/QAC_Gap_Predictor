@@ -62,7 +62,7 @@ Detailed records are in:
 ```text
 configs/              Versioned training protocols
 data/                 Prepared datasets and fixed Test manifest
-models/               Versioned QM9 checkpoint and training records
+models/               Versioned QM9 and five-seed QAC fine-tuned checkpoints
 reports/              Final result and reproducibility reports
 scripts/data/         Data preparation commands
 scripts/models/       Search, training, prediction, and screening commands

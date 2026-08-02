@@ -131,7 +131,7 @@ pwsh -NoProfile -File scripts/workflows/run_qac_finetune.ps1 -Python python
 
 每个 Seed 生成：
 
-- `outputs/qac_finetune/checkpoints/qac_finetuned_seed_<seed>.pt`
+- `models/qac_finetune/qac_finetuned_seed_<seed>.pt`
 - `outputs/qac_finetune/training_history_seed_<seed>.csv`
 
 ## 7. 固定 Test 门禁与评估
