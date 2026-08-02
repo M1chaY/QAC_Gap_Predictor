@@ -1,6 +1,6 @@
 # Dataset-specific workflows
 
-Project version: `Ver 5.0beta`.
+Project version: `Ver 5.0beta2`.
 
 - `qm9/`: PyG source loading, identity curation, rejection audit, graph build.
 - `qac/`: QAC enumeration, PubChem validation, DFT label preparation.
