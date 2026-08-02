@@ -1,4 +1,4 @@
-# Artifact and validation utilities
+# Output and validation utilities
 
 | Module | Responsibility |
 | --- | --- |

@@ -4,8 +4,8 @@
     "role": "official",
     "created_at": "2026-07-20T20:13:20.323037+08:00",
     "config_policy": "strict_current_dataset_provenance",
-    "config_source": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\optuna_best_config.json",
-    "config_source_sha256": "3e987eed54d4a897f0c0e0eb121e642b992af04a8e0349dbbfa6a963209fda21",
+    "config_source": "configs/qm9_pretrain.json",
+    "config_source_sha256": "a576a4c1106b374e8489e13460f7d2c968bceb2ec04fcb8ed01ef7f97fd8f7ff",
     "source_config_dataset_sha256": "5a9b67eb1b03def8a1714740d57bba00803e853874890041e0e88027c79c22ec",
     "source_config_dataset_samples": 28790,
     "current_dataset_sha256": "5a9b67eb1b03def8a1714740d57bba00803e853874890041e0e88027c79c22ec",
@@ -77,11 +77,11 @@
       }
     }
   },
-  "artifacts": {
-    "model": "E:\\Github\\QAC_Gap_Predictor\\models\\qm9_pretrained.pt",
-    "history_npz": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\qm9_pretrain_history.npz",
-    "history_csv": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\qm9_pretrain_history.csv",
-    "snapshot_metrics_csv": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\qm9_pretrain_snapshot_metrics.csv",
-    "predictions_csv": "E:\\Github\\QAC_Gap_Predictor\\models\\params\\qm9_pretrain_predictions.csv"
+  "outputs": {
+    "model": "models/qm9_pretrained.pt",
+    "history_npz": "models/params/qm9_pretrain_history.npz",
+    "history_csv": "models/params/qm9_pretrain_history.csv",
+    "snapshot_metrics_csv": "models/params/qm9_pretrain_snapshot_metrics.csv",
+    "predictions_csv": "models/params/qm9_pretrain_predictions.csv"
   }
 }

@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from qac_gap.paths import ARTIFACTS_DIR, QAC_DIR
+from qac_gap.paths import OUTPUTS_DIR, QAC_DIR
 
 DEFAULT_BASE_CSV = QAC_DIR / "dataset_qac_c20_with_cid_with_cas.csv"
-DEFAULT_GAP_CSV = ARTIFACTS_DIR / "predictions" / "qac_c20_gap.csv"
-DEFAULT_OUTPUT_CSV = ARTIFACTS_DIR / "predictions" / "qac_results.csv"
-DEFAULT_UNMATCHED_CSV = ARTIFACTS_DIR / "predictions" / "qac_results_unmatched.csv"
+DEFAULT_GAP_CSV = OUTPUTS_DIR / "predictions" / "qac_c20_gap.csv"
+DEFAULT_OUTPUT_CSV = OUTPUTS_DIR / "predictions" / "qac_results.csv"
+DEFAULT_UNMATCHED_CSV = OUTPUTS_DIR / "predictions" / "qac_results_unmatched.csv"
 
 
 def parse_args() -> argparse.Namespace:

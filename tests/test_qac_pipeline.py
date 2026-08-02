@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from qac_gap.inference.prediction import load_prediction_candidates
+from qac_gap.inference.qac_predict import load_prediction_candidates
 from qac_gap.data.qac.cas_query import extract_valid_cas_numbers, is_valid_cas_number
 from qac_gap.data.qac.cleaner import clean_qac_dataset
 from qac_gap.data.qac.preprocessor import preprocess_qac_dataset

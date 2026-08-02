@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qac-gap-predictor"
-version = "4.0.1"
+version = "5.0b0"
 description = "Reproducible QM9 pretraining and QAC transfer-learning pipeline"
 readme = "README.md"
 requires-python = ">=3.11"

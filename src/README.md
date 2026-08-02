@@ -1,24 +1,17 @@
-# Python package layout
+# Source package
 
-Package version: `4.0.1`.
+`qac_gap` is the installable implementation behind the thin commands in
+`scripts/`.
 
-The installable package is `qac_gap` under the standard `src/` layout.  Install
-it from the repository root with:
+| Package | Responsibility |
+| --- | --- |
+| `data` | QM9 and QAC ingestion, curation, PubChem and CAS queries |
+| `dataset` | Prepared graph datasets and deterministic splits |
+| `molecule` | Molecular identity, descriptors, geometry and graph features |
+| `model` | GAT model, checkpoints, training and plotting primitives |
+| `training` | QM9 search/pretraining and the QAC fine-tuning protocol |
+| `inference` | Gap prediction, result merging and Cl/Br CAS screening |
+| `reporting` | Reproducible result plots |
+| `io` | Integrity checks, serialization and logging |
 
-```bash
-python -m pip install -e . --no-deps
-```
-
-Import concrete modules rather than the package root:
-
-```python
-from qac_gap.data.qm9.pipeline import prepare_qm9_training_data
-from qac_gap.dataset.joblib_loader import PreparedGraphDataset
-from qac_gap.model.gap_gnn import GapPredictionGNN
-```
-
-The package root intentionally performs no eager imports.
-
-The formal Stage3 transfer-learning run is complete. Runtime artifacts remain
-under `artifacts/`; the versioned end-to-end report is
-`reports/QAC_TRANSFER_LEARNING_COMPLETE_OPERATIONS_20260802.md`.
+Runtime outputs are written under the repository-level `outputs/` directory.

@@ -1,16 +1,9 @@
-# Model layer
+# Model components
 
-Project version: `4.0.1`. The formal Stage3 transfer run is complete; model
-modules remain the reproducible implementation and plotting reads saved
-artifacts without retraining.
+- `gap_gnn.py`: edge-aware GAT encoder and regression head.
+- `checkpoints.py`: strict pretrained and fine-tuned checkpoint loading.
+- `training.py`: shared train/evaluate primitives.
+- `loss_curves.py` and `scatter_plot.py`: plotting primitives.
 
-| Module | Responsibility |
-| --- | --- |
-| `gap_gnn.py` | Configurable edge-aware GAT plus MLP regressor |
-| `checkpoints.py` | Rebuild and load the recorded model/checkpoint schema |
-| `training.py` | Epoch training and regression evaluation primitives |
-| `qac_finetune_utils.py` | Legacy configurable finetune artifact compatibility |
-| `loss_curves.py`, `scatter_plot.py` | Plot primitives used by reporting |
-
-Search, pretraining and Stage3 orchestration live under `qac_gap.training`.
-Candidate inference lives under `qac_gap.inference`.
+Workflow orchestration lives in `qac_gap.training`; command-line wrappers live
+in `scripts/models/`.

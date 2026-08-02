@@ -10,12 +10,12 @@ from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 
 from qac_gap.inference.merge_qac_results import merge_datasets
-from qac_gap.training.gnn_pretrain_onqm9 import (
+from qac_gap.training.qm9_pretrain import (
     build_split_indices,
     validate_legacy_parameter_config,
     validate_pretrain_config,
 )
-from qac_gap.reporting.plot_pretrain_results import resolve_evaluation_indices
+from qac_gap.reporting.training_plots import resolve_evaluation_indices
 from qac_gap.model.training import evaluate, train_epoch
 
 

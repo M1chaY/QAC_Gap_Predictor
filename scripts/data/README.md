@@ -1,6 +1,6 @@
 # Data workflow entry points
 
-Project version: `4.0.1`.
+Project version: `Ver 5.0beta`.
 
 This directory contains thin, reproducible entry points for the maintained
 data pipeline.  Cleaning and graph-construction rules live in `qac_gap` rather
@@ -40,7 +40,7 @@ the implementations define the maintained policy.
 The GB-scale PyG download/cache stays under `data/qm9/` and is ignored by Git.
 Maintained curated outputs are stored directly under `data/`.
 
-For the completed v4.0.1 candidate-selection result, the formal salt condition
+For the current candidate-selection result, the formal salt condition
 uses chloride and bromide CAS values only. The ranked-prefix query stops only
-after each Stage3 seed has five CAS-qualified candidates, so an exhaustive
+after each fine-tuning seed has five CAS-qualified candidates, so an exhaustive
 378-candidate CAS census is not required for the reported Top5.
