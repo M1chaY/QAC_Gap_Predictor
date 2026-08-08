@@ -1,6 +1,6 @@
 # QAC Gap Predictor：迁移学习完整操作报告
 
-版本：`Ver 5.0.1`
+版本：`Ver 5.1.0`
 日期：2026-08-03
 
 本文记录当前正式、可复现的完整操作链。内容只包含数据构建、模型训练、
@@ -148,10 +148,33 @@ Test 索引、训练步数、BatchNorm 策略、模型配置和 checkpoint 可�
 - `finetune_summary.json`
 - `finetune_report.md`
 
-五 Seed 均值为 R2 0.901307、MAE 0.169678 eV、RMSE 0.215799 eV，全部达到
+五 Seed 均值 ± sample SD 为 R2 0.900996 ± 0.021998、MAE
+0.168705 ± 0.022139 eV、RMSE 0.216531 ± 0.023728 eV，全部达到
 R2 > 0.8、MAE < 0.25 eV、RMSE < 0.3 eV 的验收条件。
 
-## 8. 候选预测
+## 8. QAC-only 随机初始化对照
+
+独立配置和入口为：
+
+```bash
+python scripts/models/qac_only_baseline.py --preflight
+python scripts/models/qac_only_baseline.py
+```
+
+该对照与迁移学习使用完全相同的 100/24 身份划分、网络结构、五个 Seed、
+优化器与 1,000-step 预算、输出偏置校准、全模型训练和 BatchNorm 策略。
+唯一预设差异是所有模型参数从随机值开始；经过哈希验证的 QM9 checkpoint
+只提供结构元数据，不向 QAC-only 模型载入任何参数。
+
+QAC-only 固定 Test 的五 Seed 结果为 R2 0.655138 ± 0.040816、MAE
+0.331892 ± 0.019044 eV、RMSE 0.405468 ± 0.024569 eV。相较之下，
+预训练迁移的平均 R2 提高 0.245858，MAE 降低 0.163187 eV（49.17%），
+RMSE 降低 0.188936 eV（46.60%）。逐 Seed 指标、门禁记录、预测值和
+checkpoint 位于 `outputs/qac_only_baseline/` 与
+`models/qac_only_baseline/`，正式说明见
+`reports/qac_only_baseline.md`。
+
+## 9. 候选预测
 
 固定 Test 评估后，同一批五个 checkpoint 对 378 个 QAC 候选逐一预测。程序
 附加 PubChem XLogP，保留 XLogP <= 5 的 185 个候选，并对每个 Seed 按
@@ -163,7 +186,7 @@ predicted_gap 升序、SMILES 破同分排序。输出位于
 - `qac_top5_selection_frequency.csv`
 - `qac_target_rank_stability.csv`
 
-## 9. 氯化盐/溴化盐 CAS 约束 Top5
+## 10. 氯化盐/溴化盐 CAS 约束 Top5
 
 ```bash
 python scripts/models/qac_halide_screen.py
@@ -179,19 +202,21 @@ Seed 查询至取得 5 个 CAS 合格候选为止。输出包括：
 - `qac_chloride_bromide_top5_summary.json`
 - `qac_chloride_bromide_top5_report.md`
 
-正式结果共查询 38 个排名前缀候选。原始 Top5 的 CAS 命中为 9/25 槽位
-(36.0%)，去重后为 2/6 候选 (33.3%)。N9111、N8111、N6111 和 Index 401
+正式结果共查询 28 个排名前缀去重候选。原始 Top5 的 CAS 命中为 10/25 槽位
+(40.0%)，去重后为 2/5 候选 (40.0%)。N9111、N8111、N6111 和 Index 401
 在五个 Seed 的 CAS 约束 Top5 中均为 100% 入选率。这里的“CAS 合格”不等同于
 供应商库存或商业可采购性。
 
-## 10. 完整性验证
+## 11. 完整性验证
 
 ```bash
 python -m unittest discover -s tests -v
 python scripts/models/qac_finetune.py --preflight
+python scripts/models/qac_only_baseline.py --preflight
+python scripts/models/qac_only_baseline_validation.py
 ```
 
 复现时应同时核对 `configs/qac_finetune.json` 中六项 SHA-256、五个训练历史的
 累计 optimizer steps、Test 门禁记录及每个输出 CSV 的行数。最终科学结果分别
-见 `reports/qm9_pretraining.md`、`reports/qac_finetuning.md` 和
-`reports/qac_halide_screening.md`。
+见 `reports/qm9_pretraining.md`、`reports/qac_finetuning.md`、
+`reports/qac_only_baseline.md` 和 `reports/qac_halide_screening.md`。

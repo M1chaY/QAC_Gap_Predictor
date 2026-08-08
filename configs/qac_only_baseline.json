@@ -1,0 +1,32 @@
+{
+  "protocol": "qac_only_random_initialization_v1",
+  "test_status": "LOCKED_NOT_EVALUATED",
+  "training_seeds": [42, 123, 456, 789, 2024],
+  "optimizer_steps": 1000,
+  "batch_size": 8,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "loss_name": "mae_l1",
+  "bn_strategy": "all_batchnorm_eval_during_training_no_running_stats_recalibration",
+  "inputs": {
+    "dataset": "data/qac_prepared.joblib",
+    "architecture_reference": "models/qm9_pretrained.pt",
+    "manifest": "data/manifests/qac_fixed_test_24.csv",
+    "transfer_summary": "outputs/qac_finetune/finetune_summary.json"
+  },
+  "outputs": {
+    "training": "outputs/qac_only_baseline",
+    "checkpoints": "models/qac_only_baseline"
+  },
+  "expected_input_hashes": {
+    "dataset_sha256": "7e89920778a50abd254afc0373bf0ba4713d497ab10346b58f3da6688bf172de",
+    "architecture_reference_sha256": "444a8b5ea99e660f8328b97dc8d099d5ca4aab00fe304f80e0d1389a09b46a35",
+    "fixed_test_manifest_sha256": "8e5cf7aa189f86d2e189de50213464154c5b251cf49f3fd47ac974c49edd9f30"
+  },
+  "initialization": {
+    "source": "random",
+    "architecture_reference": "hash_verified_metadata_only",
+    "pretrained_parameters_loaded": false,
+    "output_bias": "development_mean_residual_calibration_matching_transfer_protocol"
+  }
+}

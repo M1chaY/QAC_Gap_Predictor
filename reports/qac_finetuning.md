@@ -31,6 +31,28 @@
 | 789 | 0.923934 | 0.146289 | 0.190706 |
 | 2024 | 0.914363 | 0.155997 | 0.202349 |
 
+## QAC-only random-initialization control
+
+The control uses the same 100/24 identity split, architecture, five seeds,
+optimizer, 1,000-step budget, output-bias calibration, full-model trainability,
+and fixed BatchNorm running statistics. The only intended difference is that
+all parameters are randomly initialized; the hash-verified QM9 checkpoint is
+read for architecture metadata only, and none of its parameter values are
+loaded.
+
+| Metric | pretrained transfer | QAC-only | QAC-only minus transfer |
+| --- | ---: | ---: | ---: |
+| R2 | 0.900996 ± 0.021998 | 0.655138 ± 0.040816 | -0.245858 |
+| MAE (eV) | 0.168705 ± 0.022139 | 0.331892 ± 0.019044 | +0.163187 |
+| RMSE (eV) | 0.216531 ± 0.023728 | 0.405468 ± 0.024569 | +0.188936 |
+
+Across matched seeds, the transfer-minus-QAC-only R2 difference is
+`0.245858 ± 0.053302`; the QAC-only-minus-transfer MAE and RMSE differences
+are `0.163187 ± 0.031135 eV` and `0.188936 ± 0.040554 eV`, respectively
+(mean ± paired sample SD). Pretrained transfer reduces mean MAE by 49.17% and
+mean RMSE by 46.60% relative to QAC-only. Full records are in
+`reports/qac_only_baseline.md` and `outputs/qac_only_baseline/`.
+
 ## Candidate ranking stability
 
 The five checkpoints each predict 378 QAC candidates. Ranking is restricted to
@@ -44,6 +66,21 @@ The five checkpoints each predict 378 QAC candidates. Ranking is restricted to
 
 The five versioned checkpoints are in `models/qac_finetune/`; training tables,
 fixed-Test records, and prediction outputs are in `outputs/qac_finetune/`.
+
+### Interpretation of the XLogP filter
+
+`XLogP <= 5` is an empirical computational prefilter used to exclude overly
+hydrophobic candidates and keep the ranking pool tractable. It is not treated
+as a universal aqueous-electrolyte solubility threshold. The numerical cutoff
+is consistent with the historical Lipinski logP heuristic
+([DOI: 10.1016/S0169-409X(96)00423-1](https://doi.org/10.1016/S0169-409X(96)00423-1)),
+whereas PubChem XLogP is a computed descriptor based on the XLOGP3 method
+([DOI: 10.1021/ci700257y](https://doi.org/10.1021/ci700257y)). Because QACs are
+permanently charged and surfactant-like, conventional neutral-compound logP
+interpretation is limited
+([DOI: 10.1021/acs.est.2c00570](https://doi.org/10.1021/acs.est.2c00570)).
+Accordingly, this filter does not establish the solubility, monomer activity,
+or interfacial behavior of a QAC salt in concentrated ZnSO4 electrolyte.
 
 ## Input fingerprints
 

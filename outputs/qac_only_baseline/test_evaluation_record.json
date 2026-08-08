@@ -1,0 +1,12 @@
+{
+  "status": "TEST_EVALUATION_COMPLETED_ONCE",
+  "protocol": "qac_only_random_initialization_v1",
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2024
+  ],
+  "metrics_path": "outputs\\qac_only_baseline\\locked_test_metrics_by_seed.csv"
+}

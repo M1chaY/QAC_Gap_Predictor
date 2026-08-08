@@ -5,6 +5,6 @@ Public workflows live in explicit submodules such as ``qac_gap.data`` and
 data-only commands do not load PyTorch, plotting, and network clients.
 """
 
-__version__ = "5.0.1"
+__version__ = "5.1.0"
 
 __all__ = ["__version__"]
